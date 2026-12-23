@@ -1,0 +1,2223 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>施設予約抽選ツール</title>
+<style>
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --panel2:#f6f8fb; --ink:#1c2733; --sub:#5b6b7a;
+  --line:#d5dde6; --navy:#1b3a5c; --navy2:#26507d; --accent:#0e7c86; --accent-ink:#ffffff;
+  --gold:#b8860b; --gold-bg:#fdf3d7; --ok:#1e7d46; --ok-bg:#e3f3e9;
+  --warn:#9a6206; --warn-bg:#fdf0d5; --bad:#b3261e; --bad-bg:#fdecea;
+  --input-bg:#ffffff; --shadow:0 1px 3px rgba(20,40,60,.10),0 4px 14px rgba(20,40,60,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12181f; --panel:#1b232e; --panel2:#222c38; --ink:#e6edf4; --sub:#9fb0c0;
+    --line:#33414f; --navy:#7fb0e0; --navy2:#9cc4ea; --accent:#1595a1;
+    --gold:#e3b341; --gold-bg:#3a2f14; --ok:#5cc98a; --ok-bg:#173325;
+    --warn:#e8b34b; --warn-bg:#382c12; --bad:#ff8a80; --bad-bg:#3d1d1a;
+    --input-bg:#161e27; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:2.25rem;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);
+  box-shadow:var(--shadow);padding:.55rem .9rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.toolbar .spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:.55rem;padding:.42rem .85rem;
+  font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{background:#26507d;border-color:#26507d}}
+.btn.primary:hover:not(:disabled){background:var(--navy2)}
+.btn.danger{color:var(--bad)}
+.btn.small{min-height:2rem;padding:.25rem .6rem;font-size:.85rem}
+.saved-note{font-size:.8rem;color:var(--sub)}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:302px minmax(0,1fr);gap:1rem;max-width:1400px;margin:0 auto;padding:1rem}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);padding:.7rem}}
+
+/* ---------- facility list ---------- */
+.fac-list{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;box-shadow:var(--shadow);
+  padding:.7rem;align-self:start;position:sticky;top:4.2rem;max-height:calc(100vh - 5.4rem);overflow:auto}
+@media (max-width:860px){.fac-list{position:static;max-height:none}}
+.fac-list h2{font-size:.85rem;margin:.1rem .3rem .5rem;color:var(--sub);letter-spacing:.04em}
+.group-label{font-size:.8rem;font-weight:700;color:var(--navy);margin:.7rem .3rem .3rem}
+.group-label:first-of-type{margin-top:.1rem}
+.fac-item{display:flex;align-items:center;gap:.1rem;border-radius:.55rem}
+.fac-item.active{background:var(--panel2);outline:1px solid var(--accent)}
+.fac-check{display:flex;align-items:center;justify-content:center;min-width:2.25rem;min-height:2.5rem;cursor:pointer}
+.fac-check input{width:1.2rem;height:1.2rem;accent-color:var(--ok);cursor:pointer}
+.fac-btn{display:flex;flex:1;min-width:0;text-align:left;gap:.5rem;align-items:center;border:1px solid transparent;
+  background:transparent;border-radius:.55rem;padding:.45rem .55rem .45rem .1rem;min-height:2.5rem}
+.fac-btn:hover{background:var(--panel2)}
+.fac-btn.active{background:var(--panel2);border-color:var(--accent)}
+.fac-btn .fname{flex:1;font-weight:600;font-size:.93rem;min-width:0;overflow-wrap:anywhere}
+.fac-btn .fcount{font-size:.78rem;color:var(--sub);white-space:nowrap}
+@media (max-width:860px){
+  .fac-items{display:flex;flex-wrap:wrap;gap:.35rem}
+  .fac-item{border:1px solid var(--line);background:var(--panel2);padding-right:.4rem}
+  .fac-btn{flex:none}
+}
+.badge{font-size:.72rem;font-weight:700;border-radius:999px;padding:.08rem .5rem;white-space:nowrap;
+  background:var(--panel2);border:1px solid var(--line);color:var(--sub)}
+.badge.drawing{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.badge.confirmed{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.badge.none{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.badge.printed{background:var(--ok);border-color:var(--ok);color:#fff}
+.badge.unprinted{background:transparent;border-style:dashed;color:var(--sub)}
+.badge.cancelled{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);display:inline-block;margin-top:.2rem}
+.print-check{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);
+  border-radius:.55rem;padding:.42rem .7rem;background:var(--panel2);font-weight:600;cursor:pointer;min-height:2.5rem}
+.print-check input{width:1.15rem;height:1.15rem;accent-color:var(--ok)}
+.print-only{display:none}
+.progress{font-size:.82rem;color:var(--sub);margin:.2rem .3rem .4rem}
+
+/* ---------- main panel ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;box-shadow:var(--shadow);padding:1.1rem 1.2rem}
+@media (max-width:860px){.panel{padding:.9rem .8rem}}
+.fac-heading{font-size:1.25rem;font-weight:800;color:var(--navy);margin:0 0 .2rem;overflow-wrap:anywhere}
+.fac-meta{color:var(--sub);font-size:.9rem;margin-bottom:.9rem;display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+
+.draw-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin-bottom:1rem}
+.draw-btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:.7rem;
+  font-size:1.15rem;font-weight:800;padding:.7rem 1.8rem;min-height:3.4rem;box-shadow:var(--shadow)}
+.draw-btn:hover:not(:disabled){filter:brightness(1.08)}
+.confirm-btn{background:var(--ok);color:#fff;border:none;border-radius:.7rem;font-weight:800;
+  font-size:1.05rem;padding:.7rem 1.4rem;min-height:3.4rem}
+@media (prefers-color-scheme:dark){.confirm-btn{background:#1e7d46}}
+.confirm-btn:hover:not(:disabled){filter:brightness(1.1)}
+.draw-controls .sub-btns{display:flex;flex-direction:column;gap:.4rem;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:.55rem;overflow:hidden}
+.seg button{border:none;background:var(--panel2);padding:.4rem .8rem;font-weight:600;font-size:.88rem;min-height:2.25rem}
+.seg button.active{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.active{background:#26507d}}
+.sort-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.6rem}
+.sort-row .hint{font-size:.83rem;color:var(--sub)}
+
+.alert{border-radius:.6rem;padding:.6rem .85rem;margin-bottom:.8rem;font-weight:600;font-size:.92rem}
+.alert.bad{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+.alert.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.alert.info{background:var(--panel2);color:var(--sub);border:1px solid var(--line);font-weight:500}
+
+/* ---------- table ---------- */
+.tbl-wrap{overflow-x:auto}
+/* 申込が多い施設（40〜100団体超）は表の中でスクロールし、見出し行を固定する */
+.tbl-wrap.many{overflow:auto;max-height:min(72vh,900px);border:1px solid var(--line);border-radius:.6rem}
+.tbl-wrap.many thead th{position:sticky;top:0;z-index:2}
+@media (max-width:700px){.tbl-wrap.many{overflow:visible;max-height:none;border:none;border-radius:0}}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:.42rem .5rem;text-align:left;vertical-align:middle}
+thead th{background:var(--panel2);font-size:.83rem;color:var(--sub);white-space:nowrap;border-bottom:2px solid var(--line)}
+tbody tr:hover{background:var(--panel2)}
+tr.dup{background:var(--bad-bg)!important}
+tr.rank1 td{background:var(--gold-bg)}
+tr.cancelled td{color:var(--sub)}
+tr.cancelled td.name input{color:var(--sub)}
+tr.cancelled-row td{color:var(--sub)}
+tr.dup td{background:var(--bad-bg)}
+td.rank{text-align:center;width:3.6rem}
+.rank-num{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;
+  border-radius:999px;font-weight:800;font-size:1.05rem;background:var(--panel2);border:1px solid var(--line);padding:0 .4rem}
+tr.rank1 .rank-num{background:var(--gold);border-color:var(--gold);color:#fff}
+td.no{width:4.2rem;text-align:center;color:var(--sub);font-weight:600}
+td.rand{font-variant-numeric:tabular-nums;color:var(--sub);font-size:.9rem;white-space:nowrap;width:7.5rem}
+td input[type=text],td textarea{width:100%;border:1px solid transparent;background:transparent;border-radius:.4rem;
+  padding:.38rem .45rem;min-height:2.25rem}
+td textarea{resize:vertical;min-height:2.25rem;line-height:1.4}
+td input[type=text]:hover,td textarea:hover{border-color:var(--line);background:var(--input-bg)}
+td input[type=text]:focus,td textarea:focus{border-color:var(--accent);background:var(--input-bg);outline:none}
+td.name input{font-weight:600;min-width:9rem}
+td.date{min-width:11rem}
+td.date .quick{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.15rem}
+td.date .quick button{font-size:.72rem;min-height:1.7rem;padding:.1rem .55rem;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--sub)}
+td.date .quick button:hover{color:var(--bad);border-color:var(--bad)}
+td.date .quick button.cancel-toggle{color:var(--bad);border-color:var(--bad);font-weight:700}
+td.date .quick button.cancel-toggle.restore{color:var(--ok);border-color:var(--ok)}
+td.date .quick button:disabled{color:var(--sub);border-color:var(--line);font-weight:400}
+td.gcol,td.hcol{min-width:7.5rem}
+td.del{width:2.6rem;text-align:center}
+.del-btn{border:none;background:transparent;color:var(--sub);font-size:1.05rem;border-radius:.4rem;min-width:2.25rem}
+.del-btn:hover{color:var(--bad);background:var(--bad-bg)}
+.lost{color:var(--bad);font-weight:700}
+td.wishbtn{width:7rem;text-align:center}
+.wish-toggle{border:1px solid var(--line);background:var(--panel2);border-radius:.5rem;
+  padding:.35rem .6rem;font-weight:600;font-size:.85rem;white-space:nowrap}
+.wish-toggle.has{border-color:var(--accent);color:var(--accent)}
+tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
+.wish-grid{display:flex;flex-wrap:wrap;gap:.6rem}
+.wish-item{display:flex;align-items:center;gap:.35rem;flex:1 1 17rem;min-width:0}
+.wish-item label{font-size:.8rem;font-weight:700;color:var(--sub);white-space:nowrap}
+.wish-item input{flex:1;min-width:0;border:1px solid var(--line);background:var(--input-bg);
+  border-radius:.45rem;padding:.42rem .5rem;min-height:2.35rem}
+.wish-item button{font-size:.78rem;min-height:2.1rem;padding:.2rem .55rem;border-radius:.45rem;
+  border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;white-space:nowrap}
+.wish-note{font-size:.8rem;color:var(--sub);margin-top:.45rem}
+.table-foot{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.table-foot .hint{font-size:.83rem;color:var(--sub)}
+
+@media (max-width:700px){
+  .tbl-wrap{overflow-x:visible}
+  table.resp thead{display:none}
+  table.resp tr{display:grid;grid-template-columns:auto 1fr auto;gap:.15rem .6rem;
+    border:1px solid var(--line);border-radius:.7rem;padding:.6rem .7rem;margin-bottom:.6rem;background:var(--panel)}
+  table.resp td{border:none;padding:.15rem 0}
+  table.resp td.rank{grid-row:1;grid-column:1;width:auto}
+  table.resp td.name{grid-row:1;grid-column:2}
+  table.resp td.del{grid-row:1;grid-column:3;width:auto}
+  table.resp td.no{grid-row:2;grid-column:1;width:auto;text-align:left;font-size:.8rem}
+  table.resp td.rand{grid-row:2;grid-column:2;width:auto;font-size:.8rem}
+  table.resp td.date{grid-row:3;grid-column:1/-1;min-width:0}
+  table.resp td.gcol{grid-row:4;grid-column:1/-1;min-width:0}
+  table.resp td.hcol{grid-row:5;grid-column:1/-1;min-width:0}
+  table.resp td.wishbtn{grid-row:2;grid-column:3;width:auto;text-align:right}
+  table.resp tr.wish-row{display:block;padding:.6rem .7rem}
+  table.resp td[data-label]::before{content:attr(data-label);display:block;font-size:.72rem;color:var(--sub);font-weight:700}
+  table.resp td.name::before,table.resp td.rank::before,table.resp td.del::before{display:none}
+  td input[type=text],td textarea{border-color:var(--line);background:var(--input-bg)}
+}
+
+/* ---------- empty / drop ---------- */
+.empty{max-width:760px;margin:2.2rem auto;padding:0 1rem}
+.drop-zone{border:2px dashed var(--accent);border-radius:1rem;background:var(--panel);
+  padding:2.2rem 1.4rem;text-align:center;box-shadow:var(--shadow)}
+.drop-zone.dragging{background:var(--panel2);border-style:solid}
+.drop-zone .big{font-size:1.3rem;font-weight:800;color:var(--navy);margin:.2rem 0 .4rem}
+.drop-zone p{color:var(--sub);margin:.3rem 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem}
+@media (max-width:640px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;padding:.9rem 1rem;box-shadow:var(--shadow)}
+.step .n{display:inline-flex;width:1.7rem;height:1.7rem;border-radius:999px;background:var(--navy);color:#fff;
+  align-items:center;justify-content:center;font-weight:800;margin-bottom:.4rem}
+@media (prefers-color-scheme:dark){.step .n{background:#26507d}}
+.step h3{margin:.1rem 0 .3rem;font-size:.98rem}
+.step p{margin:0;color:var(--sub);font-size:.88rem}
+.drag-overlay{position:fixed;inset:0;z-index:60;background:rgba(14,124,134,.16);
+  border:4px dashed var(--accent);display:none;align-items:center;justify-content:center;
+  font-size:1.5rem;font-weight:800;color:var(--navy);pointer-events:none}
+.drag-overlay.show{display:flex}
+
+/* ---------- summary ---------- */
+.summary h2{font-size:1.15rem;color:var(--ink);margin:.1rem 0 .2rem}
+.sum-group{margin-bottom:2rem}
+.sum-title{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  border-bottom:2px solid var(--ink);padding-bottom:.3rem;margin-bottom:1rem}
+.sum-date{font-weight:700;white-space:nowrap}
+.sum-fac{margin-bottom:1.4rem}
+.sum-fac h3{font-size:1.02rem;margin:0 0 .35rem;color:var(--ink)}
+.sum-table{font-weight:700}
+.sum-table th,.sum-table td{border:1px solid var(--sub);padding:.38rem .55rem}
+.sum-table thead th{background:var(--panel2);color:var(--ink);text-align:center;font-size:.95rem}
+.sum-table .c-no{text-align:center;width:5.5rem;font-size:1.05rem}
+.sum-table .c-name{font-size:1.02rem}
+.sum-table .c-date{text-align:center;white-space:nowrap}
+.sum-table .c-mid{text-align:center}
+.sum-table .c-result{text-align:center;width:6rem}
+.sum-table input,.sum-table textarea{width:100%;border:1px solid transparent;background:transparent;
+  font:inherit;font-weight:700;border-radius:.35rem;padding:.3rem .4rem;min-height:2.2rem;text-align:inherit}
+.sum-table textarea{resize:vertical;line-height:1.4}
+.sum-table input:hover,.sum-table textarea:hover{border-color:var(--line);background:var(--input-bg)}
+.sum-table input:focus,.sum-table textarea:focus{border-color:var(--accent);background:var(--input-bg);outline:none}
+.sum-heading-input{font:inherit;font-weight:800;color:inherit;border:1px solid transparent;background:transparent;
+  border-radius:.35rem;padding:.25rem .4rem;min-height:2.2rem;width:min(34rem,80%)}
+.sum-heading-input:hover{border-color:var(--line);background:var(--input-bg)}
+.sum-heading-input:focus{border-color:var(--accent);background:var(--input-bg);outline:none}
+.sum-table input.sum-adjusted,.sum-table textarea.sum-adjusted,.sum-heading-input.sum-adjusted{background:var(--warn-bg)}
+.sum-none{color:var(--sub);font-size:.92rem}
+
+/* ---------- modal / toast ---------- */
+.modal-back{position:fixed;inset:0;z-index:70;background:rgba(10,20,32,.5);display:none;
+  align-items:center;justify-content:center;padding:1rem}
+.modal-back.show{display:flex}
+.modal{background:var(--panel);border-radius:.9rem;box-shadow:var(--shadow);max-width:440px;width:100%;padding:1.2rem}
+.modal h3{margin:.1rem 0 .5rem;font-size:1.05rem}
+.modal p{color:var(--sub);margin:.3rem 0 .8rem;white-space:pre-wrap}
+.modal input[type=text]{width:100%;border:1px solid var(--line);background:var(--input-bg);
+  border-radius:.5rem;padding:.5rem .6rem;margin-bottom:.8rem;min-height:2.5rem}
+.modal .actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(1.2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:80;background:var(--navy);color:#fff;border-radius:.6rem;padding:.65rem 1.1rem;font-weight:600;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center}
+@media (prefers-color-scheme:dark){.toast{background:#26507d}}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff;color:#000;font-size:10.5pt;padding:0}
+  .toolbar,.fac-list,.draw-controls,.sort-row,.table-foot,.no-print,.toast,.modal-back{display:none!important}
+  .print-only{display:block;color:#444;font-size:9.5pt;margin-bottom:.6rem}
+  .layout{display:block;max-width:none;padding:0}
+  .panel{border:none;box-shadow:none;padding:0;border-radius:0}
+  .fac-heading,.summary h2,.sum-fac h3{color:#000}
+  th,td{border-bottom:1px solid #999}
+  thead th{background:#eee;color:#000}
+  td input[type=text],td textarea,.sum-table input,.sum-table textarea,.sum-heading-input{
+    border:none!important;background:transparent!important;padding:.1rem}
+  td.date .quick{display:none}
+  td.del{display:none}
+  /* 行数が多い場合は複数ページに自然に分け、見出し行を各ページに繰り返す */
+  .tbl-wrap{overflow:visible!important;max-height:none!important;border:none!important}
+  thead{display:table-header-group}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  .sum-fac{break-inside:auto;page-break-inside:auto}
+  .sum-fac h3,.fac-heading{break-after:avoid;page-break-after:avoid}
+  .sum-group{page-break-before:always}
+  .sum-group:first-of-type{page-break-before:auto}
+  body[data-print-scope] .sum-group{page-break-before:auto}
+  body[data-print-scope="本館"] .sum-group:not([data-group="本館"]),
+  body[data-print-scope="別館"] .sum-group:not([data-group="別館"]){display:none!important}
+  .sum-title{border-bottom:2px solid #000}
+  .sum-table th,.sum-table td{border:1px solid #000}
+  .sum-table thead th{background:#fff;color:#000}
+  tr.rank1 td{background:#fff3cd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.dup td{background:#fdecea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.cancelled td,tr.cancelled-row td{color:#555}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="toolbar no-print">
+  <button class="btn primary" id="btnImport" type="button">Excelを読み込む</button>
+  <button class="btn" id="btnSummary" type="button">集約表示</button>
+  <button class="btn" id="btnPrint" type="button">🖨 集約を印刷</button>
+  <span class="spacer"></span>
+  <button class="btn small" id="btnExportSummaryXlsx" type="button">集約Excel（本館・別館）</button>
+  <button class="btn small" id="btnExportXlsx" type="button">Excel書き出し（全シート）</button>
+  <button class="btn small" id="btnExportCsv" type="button">CSV書き出し</button>
+  <button class="btn small danger" id="btnClear" type="button">全消去</button>
+  <span class="saved-note" id="savedNote"></span>
+  <input type="file" id="fileExcel" accept=".xlsm,.xlsx" multiple hidden>
+</header>
+
+<div class="drag-overlay" id="dragOverlay">Excelファイルをドロップして読み込む</div>
+
+<main id="app"></main>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMsg"></p>
+    <input type="text" id="modalInput" hidden>
+    <div class="actions">
+      <button class="btn" id="modalCancel" type="button">キャンセル</button>
+      <button class="btn primary" id="modalOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<datalist id="kubunList">
+  <option value="全日"></option><option value="午前"></option><option value="午後"></option>
+  <option value="夜間"></option><option value="午前・午後"></option><option value="午後・夜間"></option>
+  <option value="午前・夜間"></option>
+</datalist>
+
+<script>
+"use strict";
+/* ============================================================
+   施設予約抽選ツール
+   Excel(.xlsm/.xlsx)をブラウザ内だけで読み込み、施設ごとに
+   乱数で順位を決める。サーバー送信なし・外部ライブラリなし。
+   ============================================================ */
+var LS_KEY = "facility-lottery-v1";
+var EXCLUDE_SHEETS = ["目次","リスト","集約","抽選手順","計算式","日付更新用シート"];
+var state = { facilities: [], activeId: null, view: "facility", sortMode: "rank" };
+var uidSeq = 1;
+var expandedWishes = {};
+function uid(){ return "id" + (uidSeq++) + "_" + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- toast / modal ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function modal(opts){
+  return new Promise(function(resolve){
+    $("modalTitle").textContent = opts.title || "確認";
+    $("modalMsg").textContent = opts.msg || "";
+    var input = $("modalInput");
+    if(opts.input){ input.hidden = false; input.value = opts.inputValue || ""; input.placeholder = opts.placeholder || ""; }
+    else input.hidden = true;
+    $("modalOk").textContent = opts.okLabel || "OK";
+    $("modalCancel").hidden = !!opts.noCancel;
+    $("modalBack").classList.add("show");
+    if(opts.input) setTimeout(function(){ input.focus(); input.select(); }, 30);
+    function done(val){
+      $("modalBack").classList.remove("show");
+      $("modalOk").onclick = $("modalCancel").onclick = null;
+      input.onkeydown = null;
+      resolve(val);
+    }
+    $("modalOk").onclick = function(){ done(opts.input ? input.value : true); };
+    $("modalCancel").onclick = function(){ done(opts.input ? null : false); };
+    input.onkeydown = function(e){ if(e.key === "Enter") done(input.value); if(e.key === "Escape") done(null); };
+  });
+}
+
+/* ---------- persistence ---------- */
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    var d = new Date();
+    $("savedNote").textContent = "自動保存 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }catch(e){ $("savedNote").textContent = "自動保存できませんでした"; }
+}
+function pad(n){ return (n<10?"0":"") + n; }
+function stripDrawCounts(s){
+  // 抽選回数は記録しない。旧データに残っていれば取り除く
+  if(s && Array.isArray(s.facilities))
+    s.facilities.forEach(function(f){ delete f.drawCount; });
+  return s;
+}
+function loadSaved(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    var s = stripDrawCounts(JSON.parse(raw));
+    if(s && Array.isArray(s.facilities)){
+      state = s;
+      if(!state.sortMode) state.sortMode = "rank";
+      if(!state.view) state.view = "facility";
+      state.facilities.forEach(normalizeCancelled);
+    }
+  }catch(e){ /* 破損時は空で開始 */ }
+}
+
+/* ============================================================
+   ZIP 読み込み（xlsx/xlsm は ZIP 形式）
+   ============================================================ */
+function readZip(buf){
+  var dv = new DataView(buf);
+  var bytes = new Uint8Array(buf);
+  // EOCD を末尾から探す
+  var eocd = -1;
+  for(var i = buf.byteLength - 22; i >= 0 && i >= buf.byteLength - 22 - 65536; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error("ZIP形式として読み取れませんでした");
+  var count = dv.getUint16(eocd + 10, true);
+  var cdOff = dv.getUint32(eocd + 16, true);
+  var entries = {};
+  var p = cdOff;
+  var dec = new TextDecoder("utf-8");
+  for(var n = 0; n < count; n++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    var method = dv.getUint16(p + 10, true);
+    var compSize = dv.getUint32(p + 20, true);
+    var nameLen = dv.getUint16(p + 28, true);
+    var extraLen = dv.getUint16(p + 30, true);
+    var commentLen = dv.getUint16(p + 32, true);
+    var localOff = dv.getUint32(p + 42, true);
+    var name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    entries[name] = { method: method, compSize: compSize, localOff: localOff };
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  function extract(name){
+    var e = entries[name];
+    if(!e) return Promise.resolve(null);
+    var lp = e.localOff;
+    if(dv.getUint32(lp, true) !== 0x04034b50) return Promise.resolve(null);
+    var lnLen = dv.getUint16(lp + 26, true);
+    var leLen = dv.getUint16(lp + 28, true);
+    var start = lp + 30 + lnLen + leLen;
+    var comp = bytes.subarray(start, start + e.compSize);
+    if(e.method === 0) return Promise.resolve(comp.slice().buffer);
+    if(e.method === 8){
+      if(typeof DecompressionStream === "undefined")
+        return Promise.reject(new Error("このブラウザはExcelの展開に対応していません。新しいブラウザで開いてください"));
+      var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Response(stream).arrayBuffer();
+    }
+    return Promise.reject(new Error("未対応の圧縮形式です（method=" + e.method + "）"));
+  }
+  return { names: Object.keys(entries), extract: extract };
+}
+
+/* ============================================================
+   XLSX/XLSM パーサ（必要な部分だけ）
+   ============================================================ */
+function parseXml(buf){
+  var text = new TextDecoder("utf-8").decode(new Uint8Array(buf));
+  var doc = new DOMParser().parseFromString(text, "text/xml");
+  if(doc.getElementsByTagName("parsererror").length) throw new Error("XMLの解析に失敗しました");
+  return doc;
+}
+function els(parent, local){
+  return Array.prototype.slice.call(parent.getElementsByTagNameNS("*", local));
+}
+function textOfSharedItem(si){
+  var out = "";
+  (function walk(node, inPhonetic){
+    for(var i = 0; i < node.childNodes.length; i++){
+      var ch = node.childNodes[i];
+      if(ch.nodeType !== 1) continue;
+      var ln = ch.localName;
+      if(ln === "rPh") continue;
+      if(ln === "t") out += ch.textContent;
+      else walk(ch, inPhonetic);
+    }
+  })(si, false);
+  return out;
+}
+function colIndex(ref){
+  var m = /^([A-Z]+)/.exec(ref || "");
+  if(!m) return -1;
+  var n = 0;
+  for(var i = 0; i < m[1].length; i++) n = n * 26 + (m[1].charCodeAt(i) - 64);
+  return n - 1; // 0-based
+}
+function excelDateToText(serial){
+  var ms = Math.round((serial - 25569) * 86400 * 1000);
+  var d = new Date(ms);
+  var youbi = ["日","月","火","水","木","金","土"][d.getUTCDay()];
+  return d.getUTCFullYear() + "/" + (d.getUTCMonth()+1) + "/" + d.getUTCDate() + "（" + youbi + "）";
+}
+
+async function parseWorkbook(buf, fileName){
+  var zip = readZip(buf);
+  var wbBuf = await zip.extract("xl/workbook.xml");
+  if(!wbBuf) throw new Error("Excelファイルとして読み取れませんでした（" + fileName + "）");
+  var wb = parseXml(wbBuf);
+  var rels = {};
+  var relBuf = await zip.extract("xl/_rels/workbook.xml.rels");
+  if(relBuf){
+    els(parseXml(relBuf), "Relationship").forEach(function(r){
+      rels[r.getAttribute("Id")] = r.getAttribute("Target");
+    });
+  }
+  var shared = [];
+  var ssBuf = await zip.extract("xl/sharedStrings.xml");
+  if(ssBuf) shared = els(parseXml(ssBuf), "si").map(textOfSharedItem);
+
+  var sheetEls = els(wb, "sheet");
+  var facilities = [];
+  var summaryNoneCandidates = []; // 集約シートの「重複なし」「抽選なし」表示
+  for(var si = 0; si < sheetEls.length; si++){
+    var sh = sheetEls[si];
+    var sheetName = sh.getAttribute("name") || "";
+    var isSummarySheet = /^集約/.test(sheetName);
+    if(EXCLUDE_SHEETS.indexOf(sheetName) >= 0 && !isSummarySheet) continue;
+    var rid = sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id")
+           || sh.getAttribute("r:id");
+    var target = rels[rid] || "";
+    var path = target.replace(/^\//, "");
+    if(path.indexOf("xl/") !== 0) path = "xl/" + path.replace(/^\.\//, "");
+    path = path.replace("xl/xl/", "xl/");
+    var shBuf = await zip.extract(path);
+    if(!shBuf) continue;
+    var doc = parseXml(shBuf);
+    // 印刷を元Excelの形に合わせるため、列幅と印刷倍率を取り込む
+    var colWidths = [8.43,8.43,8.43,8.43,8.43,8.43,8.43,8.43];
+    els(doc, "col").forEach(function(colEl){
+      var mn = parseInt(colEl.getAttribute("min"), 10);
+      var mx = parseInt(colEl.getAttribute("max"), 10);
+      var w = parseFloat(colEl.getAttribute("width"));
+      if(isNaN(mn) || isNaN(w)) return;
+      for(var ci = mn; ci <= (isNaN(mx) ? mn : mx) && ci <= 8; ci++) colWidths[ci - 1] = w;
+    });
+    var psEl = els(doc, "pageSetup")[0];
+    var printScale = psEl ? parseFloat(psEl.getAttribute("scale")) : NaN;
+    // セルを row -> col -> {v, t} に
+    var grid = {};
+    els(doc, "c").forEach(function(c){
+      var ref = c.getAttribute("r") || "";
+      var rowM = /(\d+)$/.exec(ref);
+      if(!rowM) return;
+      var row = parseInt(rowM[1], 10);
+      var col = colIndex(ref);
+      var t = c.getAttribute("t") || "n";
+      var vEl = els(c, "v")[0];
+      var raw = vEl ? vEl.textContent : null;
+      var val = null;
+      if(t === "s" && raw !== null) val = shared[parseInt(raw, 10)] != null ? shared[parseInt(raw, 10)] : "";
+      else if(t === "inlineStr"){
+        var isEl = els(c, "is")[0];
+        val = isEl ? textOfSharedItem(isEl) : "";
+      }
+      else if(t === "str" || t === "e") val = raw;
+      else if(t === "b") val = raw === "1" ? "TRUE" : "FALSE";
+      else val = raw; // 数値文字列 or null
+      if(!grid[row]) grid[row] = {};
+      grid[row][col] = { v: val, t: t };
+    });
+    function cell(row, col){ // col: 0-based
+      var r = grid[row]; if(!r) return null;
+      var c = r[col]; return c ? c.v : null;
+    }
+    if(isSummarySheet){
+      // 集約シートで「重複なし」「抽選なし」と表示された施設を拾う。
+      // 施設見出し（■…）の下の行にある表示は、その施設のものとして扱う。
+      var currentHeading = "";
+      Object.keys(grid).map(Number).sort(function(a,b){ return a - b; }).forEach(function(r){
+        var rowCells = Object.keys(grid[r]).map(Number).sort(function(a,b){ return a - b; })
+          .map(function(c){ return String(grid[r][c].v == null ? "" : grid[r][c].v).trim(); })
+          .filter(function(v){ return v !== ""; });
+        rowCells.forEach(function(v){ if(v.charAt(0) === "■") currentHeading = v; });
+        rowCells.forEach(function(v){
+          var marker = noneMarkerText(v);
+          if(!marker) return;
+          if(currentHeading)
+            summaryNoneCandidates.push({ text: currentHeading, marker: marker });
+          rowCells.forEach(function(other){
+            if(other !== v)
+              summaryNoneCandidates.push({ text: other, marker: marker });
+          });
+        });
+      });
+      continue;
+    }
+    // 施設シート判定: B2 が「受付番号」
+    if(String(cell(2,1) || "").trim() !== "受付番号") continue;
+    var heading = String(cell(1,1) || ("■" + sheetName)).trim();
+    var gLabel = String(cell(2,6) || "").trim();
+    var hLabel = String(cell(2,7) || "").trim();
+    var applicants = [];
+    // 申込行数に上限は設けない（40〜100団体超でも全行読み込む）
+    var maxRow = 2;
+    Object.keys(grid).forEach(function(k){ var n = Number(k); if(n > maxRow) maxRow = n; });
+    for(var row = 3; row <= maxRow; row++){
+      var name = cell(row, 2);
+      if(name == null || String(name).trim() === "") continue; // 団体名なし行は申込者でない
+      var noRaw = cell(row, 1);
+      var dRaw = cell(row, 3), eRaw = cell(row, 4), fRaw = cell(row, 5);
+      var rand = (dRaw != null && dRaw !== "" && !isNaN(Number(dRaw))) ? Number(dRaw) : null;
+      var rank = null, resultText = "";
+      if(eRaw != null && String(eRaw).trim() !== ""){
+        if(!isNaN(Number(eRaw))) rank = Number(eRaw);
+        else resultText = String(eRaw).trim();
+      }
+      var dateText = "";
+      if(fRaw != null && String(fRaw).trim() !== ""){
+        if(!isNaN(Number(fRaw)) && Number(fRaw) > 20000) dateText = excelDateToText(Number(fRaw));
+        else dateText = String(fRaw).trim();
+      }
+      var gText = String(cell(row,6) || "").trim();
+      var hText = String(cell(row,7) || "").trim();
+      // 「キャンセル」「辞退」等の表示がある行は抽選対象外（行は残す）
+      var marker = cancelMarker({ name: String(name).trim(), resultText: resultText,
+        date: dateText, g: gText, h: hText });
+      if(marker){
+        rand = null; rank = null;
+        if(!CANCEL_RE.test(resultText)) resultText = marker;
+      }
+      applicants.push({
+        id: uid(),
+        no: (noRaw != null && String(noRaw).trim() !== "") ? String(noRaw).trim() : String(applicants.length + 1),
+        name: String(name).trim(),
+        rand: rand, rank: rank, resultText: resultText, cancelled: !!marker,
+        date: dateText,
+        g: gText,
+        h: hText,
+        wishes: [8,9,10,11,12].map(function(c){ return String(cell(row,c) || "").trim(); })
+      });
+    }
+    renumberRanks({ applicants: applicants }); // キャンセルを除いて順位を詰める
+    // 抽選なし判定: シート内に「重複なし」「抽選なし」の表示がある場合だけ抽選なし。
+    // 希望日などからの自動判定はしない（誤判定防止。手動ボタンで設定する）。
+    var status = "pending", noneReason = "", sheetMarker = "";
+    Object.keys(grid).forEach(function(r){
+      Object.keys(grid[r]).forEach(function(c){
+        if(!sheetMarker) sheetMarker = noneMarkerText(grid[r][c].v);
+      });
+    });
+    if(sheetMarker){
+      status = "none";
+      noneReason = "シートに「" + sheetMarker + "」と表示されているため";
+    }else if(applicants.some(function(a){ return a.rank != null; })) status = "drawing";
+    var fac = {
+      id: uid(), group: "", sheetName: sheetName, heading: heading,
+      gLabel: gLabel, hLabel: hLabel,
+      status: status, noneReason: noneReason, confirmedAt: "", printed: false, printedAt: "",
+      colWidths: colWidths, printScale: isNaN(printScale) ? 75 : printScale,
+      applicants: applicants
+    };
+    facilities.push(fac);
+  }
+  // 集約シートに「重複なし」「抽選なし」と表示された施設も抽選なしにする
+  applySummaryNone(facilities, summaryNoneCandidates);
+  // 本館／別館の判定
+  var names = facilities.map(function(f){ return f.sheetName; }).join(" ");
+  var group = "その他";
+  if(/メセナホール|第[１1]会議室|多目的室/.test(names)) group = "別館";
+  else if(/大ホール|小ホール|イベントホール|美術ギャラリー/.test(names)) group = "本館";
+  else group = fileName.replace(/\.(xlsm|xlsx)$/i, "");
+  facilities.forEach(function(f){ f.group = group; });
+  return { group: group, facilities: facilities };
+}
+
+/* ============================================================
+   重複チェック（確定日＋区分／施設名）
+   ============================================================ */
+function kubunSet(s){
+  s = String(s || "").replace(/\s/g, "");
+  if(!s) return null;
+  if(s.indexOf("全日") >= 0) return ["午前","午後","夜間"];
+  var parts = s.split(/[・、,／/]/).filter(Boolean);
+  var out = [];
+  parts.forEach(function(p){
+    if(/午前/.test(p)) out.push("午前");
+    if(/午後/.test(p)) out.push("午後");
+    if(/夜間/.test(p)) out.push("夜間");
+  });
+  return out.length ? out : [s];
+}
+function facilityOverlap(a, b){
+  a = String(a || "").replace(/\s/g, ""); b = String(b || "").replace(/\s/g, "");
+  if(!a || !b) return true;
+  if(a === b) return true;
+  // 「全室」は各室と重なる
+  if(/全室/.test(a) || /全室/.test(b)){
+    var base = function(x){ return x.replace(/(全室|[１２３123・、].*)$/, ""); };
+    return base(a) === base(b) || a.indexOf(base(b)) === 0 || b.indexOf(base(a)) === 0;
+  }
+  return false;
+}
+function dupIds(fac){
+  var dups = {};
+  var apps = fac.applicants;
+  for(var i = 0; i < apps.length; i++){
+    for(var j = i + 1; j < apps.length; j++){
+      var a = apps[i], b = apps[j];
+      if(isCancelled(a) || isCancelled(b)) continue;
+      var da = String(a.date || "").replace(/\s/g, ""), db = String(b.date || "").replace(/\s/g, "");
+      if(!da || da !== db) continue;
+      if(/^(落選|辞退|キャンセル|取消)$/.test(da)) continue;
+      // G/H のうち「区分」は時間帯、「施設名」は部屋、「同時利用」は対象外
+      var cols = [
+        { label: fac.gLabel, va: a.g, vb: b.g },
+        { label: fac.hLabel, va: a.h, vb: b.h }
+      ];
+      var conflict = true;
+      cols.forEach(function(c){
+        if(!conflict) return;
+        if(c.label === "区分"){
+          var sa = kubunSet(c.va), sb = kubunSet(c.vb);
+          if(sa && sb && !sa.some(function(x){ return sb.indexOf(x) >= 0; })) conflict = false;
+        }else if(c.label === "施設名"){
+          if(!facilityOverlap(c.va, c.vb)) conflict = false;
+        }
+      });
+      if(conflict){ dups[a.id] = true; dups[b.id] = true; }
+    }
+  }
+  return dups;
+}
+
+/* ============================================================
+   抽選なし（重複なし）判定
+   Excelに「重複なし」「抽選なし」と表示がある施設（施設シート内・集約シート）だけを
+   抽選なしとして読み取る。希望日などからの自動判定はしない
+   （日付表記で誤判定するおそれがあるため、抽選するかどうかは利用者が判断し、
+   手動の「抽選なし（重複なし）にする」ボタンで設定する）。
+   ============================================================ */
+var NONE_MARKER_RE = /(重複|抽選)(なし|無し)/;
+function noneMarkerText(text){
+  var t = String(text == null ? "" : text).trim();
+  var m = NONE_MARKER_RE.exec(t);
+  if(!m) return "";
+  // 見出し（■…）か短い表示だけを判定に使う（説明文の中の言葉では判定しない）
+  if(t.charAt(0) === "■" || t.length <= 14) return m[0];
+  return "";
+}
+function normalizeFacKey(s){
+  return String(s || "")
+    .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[\s　■：:]/g, "")
+    .replace(/(令和|平成)\d+年.*$/, "")
+    .replace(/申込なし$/, "");
+}
+function applySummaryNone(facilities, candidates){
+  var seen = {};
+  candidates.forEach(function(cand){
+    var key = cand.text + "|" + cand.marker;
+    if(seen[key]) return;
+    seen[key] = true;
+    var candKey = normalizeFacKey(cand.text);
+    if(!candKey) return;
+    var best = null, bestScore = 0, tied = false;
+    facilities.forEach(function(fac){
+      var keys = [normalizeFacKey(fac.sheetName),
+        normalizeFacKey(String(fac.heading || "").split(/[\s　]/)[0])];
+      var score = 0;
+      keys.forEach(function(k){
+        if(!k) return;
+        if(candKey === k) score = Math.max(score, 3);
+        else if(candKey.indexOf(k) === 0) score = Math.max(score, 2);
+        else if(candKey.indexOf(k) > 0) score = Math.max(score, 1);
+      });
+      if(score > bestScore){ best = fac; bestScore = score; tied = false; }
+      else if(score && score === bestScore) tied = true;
+    });
+    if(best && !tied && best.status !== "none"){
+      best.status = "none";
+      best.noneReason = "集約シートに「" + cand.marker + "」と表示されているため";
+    }
+  });
+}
+
+/* ============================================================
+   表示
+   ============================================================ */
+function statusBadge(fac){
+  if(fac.status === "confirmed") return '<span class="badge confirmed">確定済み</span>';
+  if(fac.status === "none") return '<span class="badge none">抽選なし</span>';
+  if(fac.status === "drawing") return '<span class="badge drawing">抽選中</span>';
+  if(fac.applicants.length === 0) return '<span class="badge">申込なし</span>';
+  return '<span class="badge">未実施</span>';
+}
+function printedBadge(fac){
+  return fac.printed
+    ? '<span class="badge printed">✓ 印刷済</span>'
+    : '<span class="badge unprinted">未印刷</span>';
+}
+function markUnprinted(fac){ fac.printed = false; fac.printedAt = ""; }
+function wishesOf(a){
+  if(!Array.isArray(a.wishes)) a.wishes = ["","","","",""];
+  while(a.wishes.length < 5) a.wishes.push("");
+  return a.wishes;
+}
+/* キャンセル団体: 行・受付番号・データは残し、抽選対象からだけ外す。
+   順位はキャンセルを除いた団体だけで 1 から振る（受付番号は欠番になる）。 */
+var CANCEL_RE = /キャンセル|辞退|取消|取り消し|取下げ|取り下げ/;
+function cancelMarker(a){
+  var fields = [a.resultText, a.date, a.name, a.g, a.h];
+  for(var i = 0; i < fields.length; i++){
+    var m = CANCEL_RE.exec(String(fields[i] || ""));
+    if(m) return m[0];
+  }
+  return "";
+}
+function isCancelled(a){
+  if(typeof a.cancelled === "boolean") return a.cancelled;
+  return !!cancelMarker(a); // 旧データは表示から判定
+}
+function cancelLabel(a){ return cancelMarker(a) || "キャンセル"; }
+function eligibleApps(fac){
+  return fac.applicants.filter(function(a){ return !isCancelled(a); });
+}
+function renumberRanks(fac){
+  eligibleApps(fac).filter(function(a){ return a.rank != null; })
+    .sort(function(a,b){ return a.rank - b.rank || Number(a.no) - Number(b.no); })
+    .forEach(function(a, i){ a.rank = i + 1; });
+}
+function normalizeCancelled(fac){
+  fac.applicants.forEach(function(a){
+    if(!isCancelled(a)) return;
+    a.cancelled = true; a.rand = null; a.rank = null;
+    if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
+  });
+  renumberRanks(fac);
+}
+function setCancelled(fac, a, toCancel){
+  if(toCancel){
+    a.cancelled = true; a.rand = null; a.rank = null;
+    if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
+    if(!String(a.date || "").trim()) a.date = a.resultText;
+    renumberRanks(fac); // 残りの団体だけで順位を振り直す
+  }else{
+    a.cancelled = false;
+    if(CANCEL_RE.test(a.resultText || "")) a.resultText = "";
+    if(/^(キャンセル|辞退|取消|取り消し|取下げ|取り下げ)$/.test(String(a.date || "").trim())) a.date = "";
+  }
+  a.resultOverride = "";
+  if(a.sum) delete a.sum.resultOverride;
+  markUnprinted(fac);
+}
+function groupRank(g){ return g === "本館" ? 0 : g === "別館" ? 1 : 2; }
+function orderedFacilities(){
+  return state.facilities.map(function(f, i){ return { f: f, i: i }; })
+    .sort(function(a, b){ return groupRank(a.f.group) - groupRank(b.f.group) || a.i - b.i; })
+    .map(function(x){ return x.f; });
+}
+function isDone(f){ return f.status === "confirmed" || f.status === "none"; }
+function activeFac(){
+  return state.facilities.filter(function(f){ return f.id === state.activeId; })[0]
+      || state.facilities[0] || null;
+}
+function sortedApps(fac){
+  var apps = fac.applicants.slice();
+  if(state.sortMode === "rank" && fac.status !== "none" &&
+     apps.some(function(a){ return a.rank != null && !isCancelled(a); })){
+    // 順位順ではキャンセル団体は末尾（受付番号が欠番に見える）。行は残る
+    apps.sort(function(a,b){
+      var ca = isCancelled(a) ? 1 : 0, cb = isCancelled(b) ? 1 : 0;
+      if(ca !== cb) return ca - cb;
+      var ra = a.rank == null ? 9999 : a.rank, rb = b.rank == null ? 9999 : b.rank;
+      return ra - rb || Number(a.no) - Number(b.no);
+    });
+  }else{
+    apps.sort(function(a,b){ return Number(a.no) - Number(b.no); });
+  }
+  return apps;
+}
+function resultLabelRaw(fac, app, idxInNoOrder){
+  if(isCancelled(app)) return cancelLabel(app);
+  if(fac.status === "none"){
+    var first = eligibleApps(fac).slice()
+      .sort(function(a,b){ return Number(a.no) - Number(b.no); })[0];
+    return first && first.id === app.id ? "重複なし" : "";
+  }
+  if(app.rank != null) return String(app.rank);
+  return app.resultText || "";
+}
+function resultLabel(fac, app, idxInNoOrder){
+  if(app.sum && app.sum.resultOverride !== undefined) return app.sum.resultOverride;
+  if(app.resultOverride) return app.resultOverride;
+  return resultLabelRaw(fac, app, idxInNoOrder);
+}
+/* 集約は「各施設の情報を順にコピーして貼ったもの」が初期状態。
+   集約側で微調整した項目だけを a.sum / fac.sumHeading に別持ちし、
+   微調整していない項目は施設側の現在の値をそのまま表示・出力する。
+   施設側を変更すれば、微調整していない集約は自動で追随する。 */
+function sumLiveValue(fac, app, field, idxInNoOrder){
+  if(field === "date") return warekiText(app.date);
+  if(field === "resultOverride") return resultLabelRaw(fac, app, idxInNoOrder);
+  return app[field] == null ? "" : String(app[field]);
+}
+function sumValue(fac, app, field, idxInNoOrder){
+  if(app.sum && app.sum[field] !== undefined) return app.sum[field];
+  if(field === "resultOverride" && app.resultOverride) return app.resultOverride;
+  return sumLiveValue(fac, app, field, idxInNoOrder);
+}
+function sumAdjusted(app, field){
+  return (app.sum && app.sum[field] !== undefined) ||
+    (field === "resultOverride" && !!app.resultOverride);
+}
+function sumHeading(fac){
+  return fac.sumHeading !== undefined ? fac.sumHeading : fac.heading;
+}
+function countSummaryAdjustments(){
+  var n = 0;
+  state.facilities.forEach(function(fac){
+    if(fac.sumHeading !== undefined) n++;
+    fac.applicants.forEach(function(a){
+      if(a.sum) n += Object.keys(a.sum).length;
+      if(a.resultOverride && !(a.sum && a.sum.resultOverride !== undefined)) n++;
+    });
+  });
+  return n;
+}
+
+function render(){
+  var app = $("app");
+  var has = state.facilities.length > 0;
+  $("btnSummary").textContent = state.view === "summary" ? "施設ごと表示" : "集約表示";
+  ["btnExportXlsx","btnExportSummaryXlsx","btnExportCsv","btnPrint","btnSummary"].forEach(function(id){ $(id).disabled = !has; });
+  if(!has){ app.innerHTML = emptyHtml(); bindEmpty(); return; }
+
+  var ordered = orderedFacilities();
+  var groups = [];
+  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
+  var done = state.facilities.filter(function(f){ return f.status === "confirmed" || f.status === "none"; }).length;
+  var printedTotal = state.facilities.filter(function(f){ return f.printed; }).length;
+  var listHtml = '<aside class="fac-list no-print"><h2>施設一覧</h2>' +
+    '<div class="progress">' + state.facilities.length + '施設中 ' + done + '施設 確定／抽選なし<br>' +
+    state.facilities.length + '施設中 ' + printedTotal + '施設 印刷チェック済</div>';
+  groups.forEach(function(g){
+    var gFacs = ordered.filter(function(f){ return f.group === g; });
+    var gPrinted = gFacs.filter(function(f){ return f.printed; }).length;
+    listHtml += '<div class="group-label">' + esc(g) + '（' + gFacs.length + '施設中 ' + gPrinted + '施設チェック済）</div><div class="fac-items">';
+    gFacs.forEach(function(f){
+      var active = state.view === "facility" && activeFac() && f.id === activeFac().id;
+      var fElig = eligibleApps(f).length, fCanc = f.applicants.length - fElig;
+      listHtml += '<div class="fac-item' + (active ? " active" : "") + '">' +
+        '<label class="fac-check" title="印刷済チェック"><input type="checkbox" data-printed="' + f.id + '"' +
+        (f.printed ? " checked" : "") + ' aria-label="' + esc(f.sheetName) + ' 印刷済"></label>' +
+        '<button type="button" class="fac-btn" data-fac="' + f.id + '"><span class="fname">' + esc(f.sheetName) + '</span>' +
+        '<span class="fcount">' + (fCanc ? fElig + '／' + f.applicants.length : f.applicants.length) + '件</span>' + statusBadge(f) + '</button></div>';
+    });
+    listHtml += '</div>';
+  });
+  listHtml += '<div style="margin-top:.7rem"><button type="button" class="btn small" id="btnAddFac">＋ 施設を追加</button></div></aside>';
+
+  var mainHtml = state.view === "summary" ? summaryHtml() : facilityHtml(activeFac());
+  app.innerHTML = '<div class="layout">' + listHtml + '<section class="panel">' + mainHtml + '</section></div>';
+  bindMain();
+}
+
+function emptyHtml(){
+  return '<div class="empty">' +
+    '<div class="drop-zone" id="dropZone">' +
+      '<div class="big">抽選用Excelをここにドロップ</div>' +
+      '<p>本館用・別館用の2ファイルを同時でも読み込めます（.xlsm / .xlsx）。</p>' +
+      '<p>申込が40団体近く、100団体を超えても大丈夫です。印刷は複数ページに分かれ、見出し行が各ページに繰り返されます。</p>' +
+      '<p>ファイルはこのブラウザの中だけで処理され、どこにも送信されません。</p>' +
+      '<p style="margin-top:1rem"><button type="button" class="btn primary" id="btnImport2">Excelファイルを選ぶ</button> ' +
+      '<button type="button" class="btn" id="btnManual">Excelなしで始める</button></p>' +
+    '</div>' +
+    '<div class="steps">' +
+      '<div class="step"><span class="n">1</span><h3>Excelを読み込む</h3><p>施設ごとに申込者一覧が表示されます。目次・集約などのシートは自動で除外します。</p></div>' +
+      '<div class="step"><span class="n">2</span><h3>部屋ごとに抽選</h3><p>抽選ボタンは何回でも押せます。乱数の小さい順に順位が決まります。キャンセル団体は抽選対象から外し、残りの団体だけで順位を振ります（行は残ります）。Excelに「重複なし」「抽選なし」と表示がある施設は抽選なしとして読み込みます。それ以外で抽選が不要な施設は「抽選なし（重複なし）にする」ボタンで設定してください。決まったら「確定」で固定します。</p></div>' +
+      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日・区分・同時利用・落選は表の中で直接入力。集約は各施設の内容を順に並べた状態で、そのまま本館・別館のExcel出力や印刷ができます（微調整は任意です）。</p></div>' +
+    '</div></div>';
+}
+function bindEmpty(){
+  $("btnImport2").onclick = function(){ $("fileExcel").click(); };
+  $("btnManual").onclick = addFacilityFlow;
+  var dz = $("dropZone");
+  dz.addEventListener("dragover", function(e){ e.preventDefault(); dz.classList.add("dragging"); });
+  dz.addEventListener("dragleave", function(){ dz.classList.remove("dragging"); });
+  dz.addEventListener("drop", function(e){
+    e.preventDefault(); dz.classList.remove("dragging");
+    handleFiles(e.dataTransfer.files);
+  });
+}
+
+function facilityHtml(fac){
+  if(!fac) return '<p>施設がありません。</p>';
+  var dups = dupIds(fac);
+  var dupCount = Object.keys(dups).length;
+  var locked = fac.status === "confirmed" || fac.status === "none";
+  var eligibleCount = eligibleApps(fac).length;
+  var cancelledCount = fac.applicants.length - eligibleCount;
+  var hasRank = fac.applicants.some(function(a){ return a.rank != null && !isCancelled(a); });
+  var html = '<h1 class="fac-heading">' + esc(fac.heading) + '</h1>';
+  html += '<div class="fac-meta"><span>' + esc(fac.group) + '／申込 ' + fac.applicants.length + '件' +
+    (cancelledCount ? '（抽選対象 ' + eligibleCount + '件・キャンセル ' + cancelledCount + '件）' : '') + '</span>' +
+    statusBadge(fac) + printedBadge(fac) +
+    (fac.status === "confirmed" && fac.confirmedAt ? '<span>確定：' + esc(fac.confirmedAt) + '</span>' : '') +
+    (fac.printed && fac.printedAt ? '<span>印刷：' + esc(fac.printedAt) + '</span>' : '') +
+    '</div>';
+  // 進行ナビ（本館→別館の順）
+  var ordered = orderedFacilities();
+  var pos = ordered.indexOf(fac);
+  var prevFac = pos > 0 ? ordered[pos - 1] : null;
+  var nextFac = pos >= 0 && pos < ordered.length - 1 ? ordered[pos + 1] : null;
+  html += '<div class="sort-row no-print">' +
+    '<button type="button" class="btn small" id="btnPrevFac"' + (prevFac ? '' : ' disabled') + '>← 前の施設</button>' +
+    '<span class="hint">全体 ' + (pos + 1) + '／' + ordered.length + '施設目' +
+    (nextFac ? '　次：' + esc(nextFac.group) + '「' + esc(nextFac.sheetName) + '」' : '　最後の施設です') + '</span>' +
+    '<button type="button" class="btn small' + (locked && nextFac ? ' primary' : '') + '" id="btnNextFac"' +
+    (nextFac ? '' : ' disabled') + '>次の施設へ進む →</button></div>';
+  var honkan = ordered.filter(function(f){ return f.group === "本館"; });
+  var bekkanPending = ordered.filter(function(f){ return f.group === "別館" && !isDone(f); });
+  if(fac.group === "本館" && honkan.length && honkan.every(isDone) && bekkanPending.length){
+    html += '<div class="alert ok">本館の抽選がすべて終わりました。次は別館です。' +
+      ' <button type="button" class="btn small primary" id="btnGoBekkan" style="margin-left:.5rem">別館「' +
+      esc(bekkanPending[0].sheetName) + '」へ進む →</button></div>';
+  }
+  html += '<div class="print-only">' + esc(fac.group) + '　' +
+    (fac.status === "confirmed" ? "抽選結果確定" : fac.status === "none" ? "抽選なし（重複なし）" : "未確定") +
+    (cancelledCount ? '　キャンセル ' + cancelledCount + '件は抽選対象外' : '') +
+    (fac.printedAt ? '　印刷日時：' + esc(fac.printedAt) : '') + '</div>';
+
+  if(dupCount) html += '<div class="alert bad">⚠ 確定日と区分が重複している申込が ' + dupCount +
+    ' 件あります（赤い行）。日程を確認してください。</div>';
+  if(fac.status === "confirmed") html += '<div class="alert ok">この施設の抽選結果は確定済みです。抽選ボタンは押せません。やり直す場合は「確定を取り消す」を押してください。</div>';
+  if(fac.status === "none") html += '<div class="alert ok">抽選なし（重複なし）として確定しています' +
+    (fac.noneReason ? '（' + esc(fac.noneReason) + '）' : '') +
+    '。抽選ボタンは押せません。やり直す場合は「確定を取り消す」を押してください。</div>';
+  if(fac.applicants.length === 0) html += '<div class="alert info">申込がありません。「申込者を追加」から手動で追加もできます。</div>';
+  if(cancelledCount) html += '<div class="alert info">キャンセル ' + cancelledCount +
+    '件は抽選対象外です。抽選は残り ' + eligibleCount + '団体で順位を振ります。' +
+    'キャンセル団体の行と受付番号はそのまま残ります（順位は付きません）。</div>';
+  if(eligibleCount === 1 && !locked) html += '<div class="alert info">抽選対象が1団体のため抽選は行いません。「抽選なし（重複なし）にする」を押してください。</div>';
+
+  html += '<div class="draw-controls no-print">' +
+    '<button type="button" class="draw-btn" id="btnDraw"' + (locked || eligibleCount < 2 ? " disabled" : "") + '>🎲 抽選する</button>' +
+    '<button type="button" class="confirm-btn" id="btnConfirm"' + (locked || !hasRank ? " disabled" : "") + '>この結果で確定</button>' +
+    '<div class="sub-btns">' +
+      '<button type="button" class="btn small" id="btnNone"' + (locked ? " disabled" : "") + '>抽選なし（重複なし）にする</button>' +
+      (locked ? '<button type="button" class="btn small danger" id="btnUnlock">確定を取り消す</button>' : '') +
+    '</div>' +
+    '<div class="sub-btns">' +
+      '<button type="button" class="btn" id="btnPrintFac">🖨 この施設を印刷</button>' +
+      '<label class="print-check"><input type="checkbox" id="chkPrinted" aria-label="印刷済"' + (fac.printed ? " checked" : "") + '> 印刷済</label>' +
+    '</div></div>';
+
+  html += '<div class="sort-row no-print"><span class="seg" role="group" aria-label="表示順">' +
+    '<button type="button" data-sort="rank" class="' + (state.sortMode === "rank" ? "active" : "") + '">順位順</button>' +
+    '<button type="button" data-sort="no" class="' + (state.sortMode === "no" ? "active" : "") + '">受付番号順</button></span>' +
+    '<span class="hint">確定日・区分・同時利用は表の中で直接入力できます。キャンセル団体は確定日下の「キャンセル」ボタンで抽選対象外にでき、行・受付番号は残ります。「希望」ボタンで第1〜第5希望をメモでき、確定日に反映できます（自動割当はしません）。</span></div>';
+
+  var showG = !!fac.gLabel, showH = !!fac.hLabel;
+  html += '<div class="tbl-wrap' + (fac.applicants.length > 30 ? ' many' : '') + '"><table class="resp"><thead><tr>' +
+    '<th style="text-align:center">順位</th><th style="text-align:center">受付番号</th><th>団体名／氏名</th>' +
+    '<th>順位決め数値</th><th>確定日</th>' +
+    (showG ? '<th>' + esc(fac.gLabel) + '</th>' : '') +
+    (showH ? '<th>' + esc(fac.hLabel) + '</th>' : '') +
+    '<th class="no-print" style="text-align:center">希望</th><th class="no-print"></th></tr></thead><tbody>';
+
+  sortedApps(fac).forEach(function(a){
+    var cancelled = isCancelled(a);
+    var rankCell = (cancelled || fac.status === "none") ? "—" : (a.rank != null ? a.rank : "—");
+    var isLost = /^(落選|辞退|キャンセル|取消)$/.test(String(a.date || "").trim());
+    html += '<tr data-row="' + a.id + '" class="' + (cancelled ? "cancelled " : "") +
+      (dups[a.id] ? "dup" : (a.rank === 1 && !cancelled && fac.status !== "none" ? "rank1" : "")) + '">' +
+      '<td class="rank"><span class="rank-num">' + rankCell + '</span></td>' +
+      '<td class="no" data-label="受付番号">' + esc(a.no) + '</td>' +
+      '<td class="name"><input type="text" data-field="name" value="' + esc(a.name) + '" aria-label="団体名／氏名">' +
+        (cancelled ? '<span class="badge cancelled">' + esc(cancelLabel(a)) + '（抽選対象外）</span>' : '') + '</td>' +
+      '<td class="rand" data-label="順位決め数値">' + (a.rand != null && !cancelled ? a.rand.toFixed(6) : "—") + '</td>' +
+      '<td class="date" data-label="確定日"><input type="text" data-field="date" value="' + esc(a.date) +
+        '" placeholder="例）2027/7/19（月）" class="' + (isLost ? "lost" : "") + '" aria-label="確定日">' +
+        '<span class="quick no-print">' +
+        '<button type="button" class="cancel-toggle' + (cancelled ? ' restore' : '') +
+        '" data-cancel-toggle="' + a.id + '"' +
+        (locked ? ' disabled title="確定を取り消してから変更できます"' : '') + '>' +
+        (cancelled ? '抽選対象に戻す' : 'キャンセル') + '</button>' +
+        '<button type="button" data-quick="落選">落選</button>' +
+        '<button type="button" data-quick="辞退">辞退</button><button type="button" data-quick="">クリア</button></span></td>' +
+      (showG ? '<td class="gcol" data-label="' + esc(fac.gLabel) + '">' + colInput(fac.gLabel, "g", a.g) + '</td>' : '') +
+      (showH ? '<td class="hcol" data-label="' + esc(fac.hLabel) + '">' + colInput(fac.hLabel, "h", a.h) + '</td>' : '') +
+      '<td class="wishbtn no-print"><button type="button" class="wish-toggle' +
+        (wishesOf(a).some(function(w){ return String(w).trim(); }) ? " has" : "") +
+        '" data-wish-toggle="' + a.id + '" aria-expanded="' + !!expandedWishes[a.id] + '">希望 ' +
+        (expandedWishes[a.id] ? "▴" : "▾") + '</button></td>' +
+      '<td class="del no-print"><button type="button" class="del-btn" data-del="' + a.id + '" title="この申込者を削除" aria-label="削除">✕</button></td>' +
+      '</tr>';
+    if(expandedWishes[a.id]){
+      html += '<tr class="wish-row no-print" data-wish-row="' + a.id + '"><td colspan="9">' +
+        '<div class="wish-grid">' +
+        wishesOf(a).map(function(w, wi){
+          return '<div class="wish-item"><label>第' + (wi + 1) + '希望</label>' +
+            '<input type="text" data-wish="' + wi + '" value="' + esc(w) +
+            '" placeholder="例）2027/7/19（月）全日" aria-label="第' + (wi + 1) + '希望">' +
+            '<button type="button" data-wish-apply="' + wi + '" title="この希望を確定日に反映">確定日に反映</button></div>';
+        }).join("") +
+        '</div><div class="wish-note">希望はメモ用です。重複した場合は順位の高い方を優先し、もう一方は第2希望以降を手動で確定日に反映してください。連続利用は「2027/7/19（月）～20日（火）」のように書けます。</div>' +
+        '</td></tr>';
+    }
+  });
+  html += '</tbody></table></div>';
+  html += '<div class="table-foot no-print"><button type="button" class="btn small" id="btnAddApp">＋ 申込者を追加</button>' +
+    '<span class="hint">入力内容は自動でこのブラウザに保存されます。再読み込みしても消えません。</span></div>';
+  return html;
+}
+function colInput(label, field, value){
+  if(label === "同時利用")
+    return '<textarea data-field="' + field + '" rows="1" aria-label="同時利用" placeholder="例）リハ室1">' + esc(value) + '</textarea>';
+  var list = label === "区分" ? ' list="kubunList"' : '';
+  return '<input type="text" data-field="' + field + '" value="' + esc(value) + '"' + list +
+    ' aria-label="' + esc(label) + '">';
+}
+
+function warekiText(text){
+  var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})（(.)）$/.exec(String(text || "").trim());
+  if(!m) return text;
+  var y = Number(m[1]);
+  if(y >= 2019) return "令和" + (y - 2018) + "年" + Number(m[2]) + "月" + Number(m[3]) + "日(" + m[4] + ")";
+  return y + "年" + Number(m[2]) + "月" + Number(m[3]) + "日(" + m[4] + ")";
+}
+function todayWareki(){
+  var d = new Date();
+  var y = d.getFullYear();
+  var era = y >= 2019 ? "令和" + (y - 2018) + "年" : y + "年";
+  return era + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+function summaryHtml(){
+  var ordered = orderedFacilities();
+  var groups = [];
+  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
+  var adjCount = countSummaryAdjustments();
+  var html = '<div class="summary">';
+  html += '<div class="sort-row no-print">' +
+    '<button type="button" class="btn primary" id="btnSumExport">集約Excel（本館・別館）を出力</button>' +
+    '<button type="button" class="btn" data-print-summary="all">🖨 集約を印刷／PDF保存</button>' +
+    (groups.indexOf("本館") >= 0 ? '<button type="button" class="btn" data-print-summary="本館">本館だけ印刷</button>' : '') +
+    (groups.indexOf("別館") >= 0 ? '<button type="button" class="btn" data-print-summary="別館">別館だけ印刷</button>' : '') +
+    '<button type="button" class="btn small" id="btnSumReset"' + (adjCount ? '' : ' disabled') + '>微調整をリセット</button>' +
+    '<span class="hint">' + (adjCount
+      ? '微調整：' + adjCount + 'か所（黄色の項目）。微調整していない項目は施設側の現在の内容そのままです。'
+      : '微調整なし：各施設の内容を順に並べた状態です。このままExcel出力・印刷できます。') + '</span></div>' +
+    '<div class="sort-row no-print"><span class="hint">市への報告資料です。何も触らなければ、各施設の情報をコピーして順に貼った状態で出力できます。表の中を直接編集すれば集約側だけ微調整でき（施設側は変わりません）、施設側を変更すると微調整していない項目は自動で追随します。印刷ボタンを押すと印刷用ページが開いて印刷ダイアログが出ます（開けない場合は印刷用HTMLがダウンロードされます）。PDFは印刷ダイアログで「PDFに保存」を選んでください。</span></div>';
+  groups.forEach(function(g){
+    html += '<section class="sum-group" data-group="' + esc(g) + '">';
+    html += '<div class="sum-title"><h2>' + esc(g) + '施設の施設予約抽選　抽選結果</h2>' +
+      '<span class="sum-date">' + todayWareki() + '</span></div>';
+    ordered.filter(function(f){ return f.group === g; }).forEach(function(fac){
+      var suffix = fac.applicants.length === 0 ? "：申込なし" : "";
+      html += '<div class="sum-fac"><h3><input type="text" class="sum-heading-input' +
+        (fac.sumHeading !== undefined ? ' sum-adjusted' : '') + '" data-sum-heading="' + fac.id +
+        '" value="' + esc(sumHeading(fac)) + '" aria-label="施設見出し">' + esc(suffix) +
+        ' <span class="no-print">' + statusBadge(fac) + ' ' + printedBadge(fac) + '</span></h3>';
+      if(fac.applicants.length){
+        var dups = dupIds(fac);
+        var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
+        html += '<div class="tbl-wrap' + (fac.applicants.length > 30 ? ' many' : '') + '"><table class="sum-table"><thead><tr>' +
+          '<th class="c-no">受付番号</th><th>団体名/氏名</th><th class="c-date">確定日</th>' +
+          (fac.gLabel ? '<th>' + esc(fac.gLabel) + '</th>' : '') +
+          (fac.hLabel ? '<th>' + esc(fac.hLabel) + '</th>' : '') +
+          '<th class="c-result">抽選結果</th></tr></thead><tbody>';
+        noOrder.forEach(function(a, idx){
+          var fid = fac.id, aid = a.id;
+          function sumInput(field, label){
+            return '<input type="text"' + (sumAdjusted(a, field) ? ' class="sum-adjusted"' : '') +
+              ' data-sum-field="' + field + '" data-sum-fac="' + fid +
+              '" data-sum-app="' + aid + '" value="' + esc(sumValue(fac, a, field, idx)) +
+              '" aria-label="' + esc(label) + '">';
+          }
+          html += '<tr class="' + (isCancelled(a) ? "cancelled-row " : "") + (dups[a.id] ? "dup" : "") + '">' +
+            '<td class="c-no">' + sumInput("no", "受付番号") + '</td>' +
+            '<td class="c-name">' + sumInput("name", "団体名/氏名") + '</td>' +
+            '<td class="c-date">' + sumInput("date", "確定日") + '</td>' +
+            (fac.gLabel ? '<td class="c-mid">' + sumInput("g", fac.gLabel) + '</td>' : '') +
+            (fac.hLabel ? '<td class="c-mid">' + (fac.hLabel === "同時利用"
+              ? '<textarea' + (sumAdjusted(a, "h") ? ' class="sum-adjusted"' : '') +
+                ' data-sum-field="h" data-sum-fac="' + fid + '" data-sum-app="' + aid +
+                '" rows="1" aria-label="同時利用">' + esc(sumValue(fac, a, "h", idx)) + '</textarea>'
+              : sumInput("h", fac.hLabel)) + '</td>' : '') +
+            '<td class="c-result">' + sumInput("resultOverride", "抽選結果") + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+      html += '</div>';
+    });
+    html += '</section>';
+  });
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   印刷
+   印刷画面は元Excelのシートの形・表示そのままにする。
+   施設シート: A列は余白、B〜H列（受付番号・団体名/氏名・
+   順位決め数値(赤)・抽選結果・確定日・区分/施設名・同時利用）、
+   見出し「■施設名　令和○年(○年)○月分」、20行分の罫線、
+   確定日は「令和9年7月19日(月)」形式。列幅・印刷倍率は
+   読み込んだExcelのシート設定を使う。
+   集約シート: 団体名列は非表示（受付番号は赤字）、
+   「本館/別館施設の施設予約抽選　抽選結果」と日付、施設ごとに
+   見出し＋表（受付番号・確定日・区分等・抽選結果）。
+   Museアプリ内のサンドボックスでは window.print() が開けない
+   ことがあるため、印刷用ページを別タブ（blob URL）で開き、
+   そちらで自動的に印刷ダイアログを起動する。別タブも
+   ブロックされたら印刷用HTMLファイルのダウンロードに切り替える。
+   ============================================================ */
+function textEm(str){
+  var em = 0;
+  String(str == null ? "" : str).split("").forEach(function(ch){
+    em += /[\x20-\x7e]/.test(ch) ? 0.55 : 1;
+  });
+  return em;
+}
+/* Excelの「縮小して全体を表示」相当: 列幅に収まる文字サイズ(pt) */
+function xlFont(text, colUnits, scale, maxPt, minPt){
+  var avail = colUnits * 6.12 * scale / 100 - 4;
+  var size = Math.min(maxPt * scale / 100, avail / Math.max(textEm(text), 0.1));
+  return Math.max((minPt || 6) * scale / 100, size).toFixed(1);
+}
+function xlWrapFont(text, colUnits, scale, maxPt, rowPt){
+  var avail = colUnits * 6.12 * scale / 100 - 4;
+  for(var size = maxPt * scale / 100; size > 4; size -= 0.5){
+    var lines = 0;
+    String(text || "").split("\n").forEach(function(line){
+      lines += Math.max(1, Math.ceil(textEm(line) * size / avail));
+    });
+    if(lines * size * 1.25 <= rowPt) return size.toFixed(1);
+  }
+  return "4.0";
+}
+function xlDateText(text, galleryRange){
+  var raw = String(text || "").trim();
+  var t = warekiText(raw).replace(/（([日月火水木金土])）/g, "($1)");
+  var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})/.exec(raw);
+  var w = /^(令和|平成)(\d+)年(\d+)月(\d+)日/.exec(t);
+  var y = null, mo = null, d = null;
+  if(m){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if(w){ y = (w[1] === "令和" ? 2018 : 1988) + (+w[2]); mo = +w[3]; d = +w[4]; }
+  if(y && m && t === raw){ // 曜日なしの西暦表記も和暦表示に
+    var wd = "日月火水木金土"[new Date(y, mo - 1, d).getDay()];
+    t = warekiText(y + "/" + mo + "/" + d + "（" + wd + "）");
+  }
+  if(galleryRange && y && t.indexOf("～") < 0){ // ギャラリーは7日間「～○日(曜)」
+    var end = new Date(y, mo - 1, d + 6);
+    t += "～" + end.getDate() + "日(" + "日月火水木金土"[end.getDay()] + ")";
+  }
+  return t;
+}
+function xlHeadingHtml(heading, totalUnits, spacerUnits, scale){
+  var cap = textEm(heading) > 34 ? 10 : 12;
+  return '<div class="xl-heading" style="margin-left:' + (spacerUnits * 6.12 * scale / 100).toFixed(1) +
+    'pt;height:' + (30 * scale / 100).toFixed(1) + 'pt;font-size:' +
+    xlFont(heading, totalUnits - spacerUnits, scale, cap, 8) + 'pt">' + esc(heading) + '</div>';
+}
+function xlTableOpen(cols, scale, headerRowPt){
+  var total = cols.reduce(function(sum, c){ return sum + c.units; }, 0);
+  var html = '<table class="xl-table" style="width:' + (total * 6.12 * scale / 100).toFixed(1) + 'pt"><colgroup>' +
+    cols.map(function(c){ return '<col style="width:' + (c.units / total * 100).toFixed(2) + '%">'; }).join("") +
+    '</colgroup><thead><tr style="height:' + (headerRowPt * scale / 100).toFixed(1) + 'pt">';
+  cols.forEach(function(c){
+    if(c.kind === "spacer"){ html += '<th class="xl-spacer"></th>'; return; }
+    var maxPt = { "受付番号":11, "団体名/氏名":16, "順位決め数値":11, "抽選結果":16,
+      "確定日":16, "区分":14, "施設名":16, "同時利用":12 }[c.label] || 14;
+    html += '<th style="font-size:' + xlFont(c.label, c.units, scale, maxPt, 8) + 'pt' +
+      (c.label === "順位決め数値" ? ';color:#ff0000' : '') + '">' + esc(c.label) + '</th>';
+  });
+  return html + '</tr></thead><tbody>';
+}
+function mergeNoneInfo(fac){
+  return fac.status === "none" && fac.applicants.length > 1 &&
+    !fac.applicants.some(function(a){ return isCancelled(a) || (a.sum && a.sum.resultOverride !== undefined); });
+}
+function facilityPrintHtml(fac){
+  var widths = (fac.colWidths && fac.colWidths.length >= 8) ? fac.colWidths
+    : [3.25,9,18.125,14.375,17.375,26.5,13,13];
+  var scale = fac.printScale || 75;
+  var gallery = !fac.gLabel && !!fac.hLabel; // 確定日がF・G列にまたがる
+  var cols = [
+    { kind:"spacer", units:widths[0] },
+    { kind:"no", label:"受付番号", units:widths[1] },
+    { kind:"name", label:"団体名/氏名", units:widths[2] },
+    { kind:"rand", label:"順位決め数値", units:widths[3] },
+    { kind:"result", label:"抽選結果", units:widths[4] },
+    { kind:"date", label:"確定日", units:gallery ? widths[5] + widths[6] : widths[5] }
+  ];
+  if(fac.gLabel) cols.push({ kind:"g", label:fac.gLabel, units:widths[6] });
+  if(fac.hLabel) cols.push({ kind:"h", label:fac.hLabel, units:widths[7] });
+  var total = cols.reduce(function(sum, c){ return sum + c.units; }, 0);
+  var rowPt = 30 * scale / 100;
+  var apps = fac.applicants.slice().sort(function(a,b){ return Number(a.no) - Number(b.no); });
+  var mergeNone = mergeNoneInfo(fac);
+  var html = '<div class="xl-page">' + xlHeadingHtml(fac.heading, total, widths[0], scale) +
+    xlTableOpen(cols, scale, 30);
+  var rowCount = Math.max(20, apps.length); // 元シートは20行分の罫線
+  var maxNo = apps.reduce(function(mx, a){ return Math.max(mx, Number(a.no) || 0); }, 0);
+  for(var i = 0; i < rowCount; i++){
+    var a = apps[i] || null;
+    html += '<tr style="height:' + rowPt.toFixed(1) + 'pt"><td class="xl-spacer"></td>';
+    html += '<td class="xl-c xl-b" style="font-size:' + (20 * scale / 100).toFixed(1) + 'pt">' +
+      esc(a ? a.no : String(maxNo + (i - apps.length) + 1)) + '</td>';
+    html += '<td class="xl-b xl-nowrap" style="font-size:' +
+      xlFont(a ? a.name : "", widths[2], scale, 20, 6) + 'pt">' + esc(a ? a.name : "") + '</td>';
+    html += '<td class="xl-nowrap" style="color:#ff0000;font-size:' + (18 * scale / 100).toFixed(1) + 'pt">' +
+      (a && a.rand != null && !isCancelled(a) ? a.rand.toFixed(6) : "") + '</td>';
+    if(mergeNone && i > 0 && a){
+      // 「重複なし」は全行にまたがるセル（元シートの結合セル）
+    }else if(mergeNone && i === 0){
+      html += '<td class="xl-c xl-b" rowspan="' + apps.length + '" style="font-size:' +
+        (18 * scale / 100).toFixed(1) + 'pt">重複なし</td>';
+    }else{
+      var res = a ? resultLabelRaw(fac, a, i) : "";
+      html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
+        xlFont(res, widths[4], scale, 20, 8) + 'pt">' + esc(res) + '</td>';
+    }
+    var dateText = a ? xlDateText(a.date, gallery) : "";
+    html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
+      xlFont(dateText, cols[5].units, scale, 14, 7) + 'pt">' + esc(dateText) + '</td>';
+    if(fac.gLabel)
+      html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
+        xlFont(a ? a.g : "", widths[6], scale, 14, 7) + 'pt">' + esc(a ? a.g : "") + '</td>';
+    if(fac.hLabel){
+      var hText = a ? a.h : "";
+      var wrap = fac.hLabel === "同時利用";
+      html += '<td class="xl-c xl-b' + (wrap ? ' xl-wrap' : ' xl-nowrap') + '" style="font-size:' +
+        (wrap ? xlWrapFont(hText, widths[7], scale, 14, rowPt - 2)
+              : xlFont(hText, widths[7], scale, 14, 7)) + 'pt">' + esc(hText) + '</td>';
+    }
+    html += '</tr>';
+  }
+  return html + '</tbody></table></div>';
+}
+function summaryPrintHtml(scope){
+  var ordered = orderedFacilities();
+  var groups = [];
+  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
+  if(scope && scope !== "all") groups = groups.filter(function(g){ return g === scope; });
+  var now = new Date();
+  var todayText = now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate();
+  var html = "";
+  groups.forEach(function(g, gi){
+    var scale = g === "別館" ? 76 : 72; // 元Excel集約シートの印刷倍率
+    var wA = 3.25, wB = g === "別館" ? 9 : 8.43, wD = 31.5,
+        wE = g === "別館" ? 18.25 : 22.125, wF = 21.75, wG = 16.75;
+    var titlePt = (wA + wB + wD + wE + wF + wG) * 6.12 * scale / 100;
+    html += '<div class="xl-page"' + (gi > 0 ? ' style="page-break-before:always"' : '') + '>' +
+      '<div class="xl-title" style="width:' + titlePt.toFixed(1) + 'pt;height:' +
+      (18.75 * scale / 100).toFixed(1) + 'pt;margin-bottom:' + (18.75 * scale / 100).toFixed(1) +
+      'pt;font-size:' + (11 * scale / 100).toFixed(1) + 'pt">' +
+      '<span class="xl-b">' + esc(g) + '施設の施設予約抽選　抽選結果</span>' +
+      '<span>' + todayText + '</span></div>';
+    ordered.filter(function(f){ return f.group === g; }).forEach(function(fac){
+      var gallery = !fac.gLabel && !!fac.hLabel;
+      var both = !!fac.gLabel && !!fac.hLabel;
+      var cols = [
+        { kind:"spacer", units:wA },
+        { kind:"no", label:"受付番号", units:wB },
+        { kind:"date", label:"確定日", units:wD }
+      ];
+      if(fac.gLabel || fac.hLabel)
+        cols.push({ kind:"g", label:fac.gLabel || fac.hLabel, units:wE });
+      if(both) cols.push({ kind:"h", label:fac.hLabel, units:wF });
+      cols.push({ kind:"result", label:"抽選結果", units:both ? wG : wF });
+      var total = cols.reduce(function(sum, c){ return sum + c.units; }, 0);
+      var suffix = fac.applicants.length === 0 ? "：申込なし" : "";
+      html += '<div class="xl-fac" style="margin-bottom:' + (18.75 * scale / 100).toFixed(1) + 'pt">' +
+        xlHeadingHtml(sumHeading(fac) + suffix, total, wA, scale);
+      if(fac.applicants.length){
+        html += xlTableOpen(cols, scale, 25.5);
+        var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no) - Number(b.no); });
+        var mergeNone = mergeNoneInfo(fac);
+        noOrder.forEach(function(a, idx){
+          var dateText = xlDateText(sumValue(fac, a, "date", idx), gallery);
+          html += '<tr style="height:' + (33 * scale / 100).toFixed(1) + 'pt"><td class="xl-spacer"></td>' +
+            '<td class="xl-c xl-b" style="color:#ff0000;font-size:' + (20 * scale / 100).toFixed(1) + 'pt">' +
+            esc(sumValue(fac, a, "no", idx)) + '</td>' +
+            '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
+            xlFont(dateText, wD, scale, 14, 7) + 'pt">' + esc(dateText) + '</td>';
+          if(fac.gLabel || fac.hLabel){
+            var gLabel = fac.gLabel || fac.hLabel;
+            var gText = sumValue(fac, a, fac.gLabel ? "g" : "h", idx);
+            var gWrap = gLabel === "同時利用";
+            html += '<td class="xl-c xl-b' + (gWrap ? ' xl-wrap' : ' xl-nowrap') + '" style="font-size:' +
+              (gWrap ? (14 * scale / 100).toFixed(1) : xlFont(gText, wE, scale, 14, 7)) + 'pt">' +
+              esc(gText) + '</td>';
+          }
+          if(both){
+            var hText = sumValue(fac, a, "h", idx);
+            var hWrap = fac.hLabel === "同時利用";
+            html += '<td class="xl-c xl-b' + (hWrap ? ' xl-wrap' : ' xl-nowrap') + '" style="font-size:' +
+              (hWrap ? (14 * scale / 100).toFixed(1) : xlFont(hText, wF, scale, 14, 7)) + 'pt">' +
+              esc(hText) + '</td>';
+          }
+          if(mergeNone && idx > 0){
+            // 「重複なし」は全行にまたがるセル
+          }else if(mergeNone && idx === 0){
+            html += '<td class="xl-c xl-b" rowspan="' + noOrder.length + '" style="font-size:' +
+              (14 * scale / 100).toFixed(1) + 'pt">重複なし</td>';
+          }else{
+            var res = sumValue(fac, a, "resultOverride", idx);
+            html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
+              xlFont(res, both ? wG : wF, scale, 14, 8) + 'pt">' + esc(res) + '</td>';
+          }
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  return html;
+}
+function buildPrintDocument(title, contentHtml){
+  var css =
+    "*{box-sizing:border-box}" +
+    "body{margin:0;background:#e9edf1;color:#000;" +
+    "font-family:\"Yu Gothic\",\"游ゴシック\",\"Hiragino Kaku Gothic ProN\",\"Hiragino Sans\",Meiryo,sans-serif}" +
+    ".print-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;width:min(210mm,100%);" +
+    "margin:12px auto 0;border:1px solid #0e7c86;background:#eef7f8;border-radius:.6rem;" +
+    "padding:.6rem .8rem;font-size:11pt}" +
+    ".print-bar button{background:#0e7c86;color:#fff;border:none;border-radius:.5rem;" +
+    "font-weight:800;padding:.55rem 1.4rem;min-height:2.6rem;cursor:pointer}" +
+    ".xl-wrap{overflow-x:auto;padding:12px 0 24px}" +
+    ".xl-page{background:#fff;width:210mm;min-height:297mm;margin:0 auto 12px;" +
+    "padding:19mm 17.8mm;box-shadow:0 1px 6px rgba(0,0,0,.25)}" +
+    ".xl-title{display:flex;justify-content:space-between;align-items:center}" +
+    ".xl-heading{display:flex;align-items:center;font-weight:700;white-space:nowrap;overflow:hidden}" +
+    ".xl-table{border-collapse:collapse;table-layout:fixed}" +
+    ".xl-table th,.xl-table td{border:1px solid #000;padding:0 2px;vertical-align:middle;overflow:hidden}" +
+    ".xl-table th{text-align:center;font-weight:700;white-space:nowrap}" +
+    ".xl-table td.xl-spacer,.xl-table th.xl-spacer{border:none;padding:0}" +
+    ".xl-c{text-align:center}.xl-b{font-weight:700}" +
+    ".xl-nowrap{white-space:nowrap}.xl-wrap{white-space:pre-wrap;word-break:break-all;line-height:1.25}" +
+    "@media print{@page{size:A4 portrait;margin:19mm 17.8mm}" +
+    "body{background:#fff}.print-bar{display:none!important}" +
+    ".xl-wrap{overflow:visible;padding:0}" +
+    ".xl-page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}" +
+    /* 40〜100団体超でも1ページに縮小せず、複数ページに自然に分ける。
+       見出し行（thead）は各ページの先頭に繰り返される */
+    ".xl-table thead{display:table-header-group}" +
+    ".xl-table tr{break-inside:avoid;page-break-inside:avoid}" +
+    ".xl-fac{break-inside:auto;page-break-inside:auto}" +
+    ".xl-heading,.xl-title{break-after:avoid;page-break-after:avoid}}";
+  return "<!doctype html>\n<html lang=\"ja\"><head><meta charset=\"utf-8\">" +
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+    "<title>" + esc(title) + "</title><style>" + css + "</style></head><body>" +
+    "<div class=\"print-bar\"><button type=\"button\" onclick=\"window.print()\">🖨 印刷する</button>" +
+    "<span>印刷ダイアログでプリンターを選んでください（本館・別館でプリンターが違う場合はここで切り替え）。" +
+    "ダイアログが出ない場合はこのボタンを押してください。" +
+    "団体数が多い場合は複数ページに分かれ、見出し行は各ページに繰り返されます。</span></div>" +
+    "<div class=\"xl-wrap\">" + contentHtml + "</div>" +
+    "<scr" + "ipt>window.addEventListener(\"load\",function(){setTimeout(function(){" +
+    "try{window.focus();}catch(e){} window.print();},350);});</scr" + "ipt>" +
+    "</body></html>";
+}
+function openPrint(title, filename, contentHtml){
+  if(!contentHtml){ toast("印刷する内容がありません"); return; }
+  var blob = new Blob([buildPrintDocument(title, contentHtml)], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var win = null;
+  try{ win = window.open(url, "_blank"); }catch(e){ win = null; }
+  if(win){
+    toast("印刷用ページを別タブで開きました。印刷ダイアログでプリンターを選んでください");
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+  }else{
+    // 別タブもブロックされた場合は印刷用HTMLをダウンロードする
+    URL.revokeObjectURL(url);
+    download(blob, filename);
+    toast("別タブを開けなかったため、印刷用HTMLをダウンロードしました。ファイルを開くと印刷ダイアログが出ます");
+  }
+}
+
+/* ============================================================
+   操作
+   ============================================================ */
+function bindMain(){
+  document.querySelectorAll("[data-fac]").forEach(function(btn){
+    btn.onclick = function(){
+      state.activeId = btn.getAttribute("data-fac");
+      state.view = "facility";
+      save(); render();
+    };
+  });
+  document.querySelectorAll("[data-printed]").forEach(function(chk){
+    chk.addEventListener("change", function(){
+      var f = state.facilities.filter(function(x){ return x.id === chk.getAttribute("data-printed"); })[0];
+      if(!f) return;
+      f.printed = chk.checked;
+      if(!chk.checked) f.printedAt = "";
+      save(); render();
+    });
+  });
+  var addFac = $("btnAddFac");
+  if(addFac) addFac.onclick = addFacilityFlow;
+  document.querySelectorAll("[data-print-summary]").forEach(function(btn){
+    btn.onclick = function(){
+      var scope = btn.getAttribute("data-print-summary");
+      var label = scope === "all" ? "集約" : "集約（" + scope + "）";
+      openPrint("施設予約抽選 " + label,
+        "印刷用_施設予約抽選_" + label + "_" + stamp() + ".html", summaryPrintHtml(scope));
+    };
+  });
+  // 集約タブの直接編集（微調整）。施設側には書き戻さず、集約側だけに持つ。
+  // 施設側の現在の値と同じに戻したら微調整として扱わない（自動追随に戻る）。
+  document.querySelectorAll("[data-sum-heading]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var f = state.facilities.filter(function(x){ return x.id === inp.getAttribute("data-sum-heading"); })[0];
+      if(!f) return;
+      if(inp.value === f.heading) delete f.sumHeading;
+      else f.sumHeading = inp.value;
+      markUnprinted(f); save();
+    });
+    inp.addEventListener("change", function(){ render(); });
+  });
+  document.querySelectorAll("[data-sum-field]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var f = state.facilities.filter(function(x){ return x.id === inp.getAttribute("data-sum-fac"); })[0];
+      if(!f) return;
+      var a = f.applicants.filter(function(x){ return x.id === inp.getAttribute("data-sum-app"); })[0];
+      if(!a) return;
+      var field = inp.getAttribute("data-sum-field");
+      var noOrder = f.applicants.slice().sort(function(x,y){ return Number(x.no)-Number(y.no); });
+      var idx = noOrder.indexOf(a);
+      if(inp.value === sumLiveValue(f, a, field, idx)){
+        if(a.sum) delete a.sum[field];
+        if(field === "resultOverride") a.resultOverride = "";
+      }else{
+        if(!a.sum) a.sum = {};
+        a.sum[field] = inp.value;
+      }
+      markUnprinted(f);
+      save();
+    });
+    inp.addEventListener("change", function(){ render(); });
+  });
+  var sumExportBtn = $("btnSumExport");
+  if(sumExportBtn) sumExportBtn.onclick = function(){ exportXlsx(true); };
+  var sumResetBtn = $("btnSumReset");
+  if(sumResetBtn) sumResetBtn.onclick = async function(){
+    var ok = await modal({
+      title: "集約の微調整をリセットしますか？",
+      msg: "集約側で微調整した項目をすべて消して、各施設の現在の内容を順に並べた状態に戻します。\n施設側の入力は変わりません。",
+      okLabel: "リセットする"
+    });
+    if(!ok) return;
+    state.facilities.forEach(function(f){
+      var had = f.sumHeading !== undefined ||
+        f.applicants.some(function(a){ return a.sum || a.resultOverride; });
+      delete f.sumHeading;
+      f.applicants.forEach(function(a){ delete a.sum; a.resultOverride = ""; });
+      if(had) markUnprinted(f);
+    });
+    save(); render();
+    toast("集約の微調整をリセットしました");
+  };
+  if(state.view !== "facility") return;
+  var fac = activeFac();
+  if(!fac) return;
+
+  var ordered = orderedFacilities();
+  var pos = ordered.indexOf(fac);
+  function goFac(target){
+    if(!target) return;
+    state.activeId = target.id;
+    state.view = "facility";
+    save(); render();
+    window.scrollTo(0, 0);
+  }
+  var prevBtn = $("btnPrevFac"), nextBtn = $("btnNextFac"), bekkanBtn = $("btnGoBekkan");
+  if(prevBtn) prevBtn.onclick = function(){ goFac(ordered[pos - 1]); };
+  if(nextBtn) nextBtn.onclick = function(){ goFac(ordered[pos + 1]); };
+  if(bekkanBtn) bekkanBtn.onclick = function(){
+    goFac(ordered.filter(function(f){ return f.group === "別館" && !isDone(f); })[0]);
+  };
+  document.querySelectorAll("[data-sort]").forEach(function(btn){
+    btn.onclick = function(){ state.sortMode = btn.getAttribute("data-sort"); save(); render(); };
+  });
+  var drawBtn = $("btnDraw");
+  if(drawBtn) drawBtn.onclick = function(){ draw(fac); };
+  var confirmBtn = $("btnConfirm");
+  if(confirmBtn) confirmBtn.onclick = async function(){
+    var ok = await modal({
+      title: "抽選結果を確定しますか？",
+      msg: fac.sheetName + " の抽選結果を確定します。\n確定後は抽選ボタンを押せなくなります（取消はできます）。",
+      okLabel: "確定する"
+    });
+    if(!ok) return;
+    fac.status = "confirmed"; markUnprinted(fac);
+    var d = new Date();
+    fac.confirmedAt = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() +
+      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    save(); render();
+    toast(fac.group === "本館" &&
+      orderedFacilities().filter(function(f){ return f.group === "本館"; }).every(isDone) &&
+      orderedFacilities().some(function(f){ return f.group === "別館" && !isDone(f); })
+      ? "本館の抽選がすべて終わりました。次は別館です"
+      : fac.sheetName + " の結果を確定しました");
+  };
+  var noneBtn = $("btnNone");
+  if(noneBtn) noneBtn.onclick = async function(){
+    var ok = await modal({
+      title: "抽選なしにしますか？",
+      msg: fac.sheetName + " を「抽選なし（重複なし）」として確定します。\n申込が1件以下、または希望日が重複していない場合に使います。",
+      okLabel: "抽選なしにする"
+    });
+    if(!ok) return;
+    fac.status = "none"; fac.noneReason = "手動で抽選なしにしました"; markUnprinted(fac);
+    fac.applicants.forEach(function(a){
+      a.rand = null; a.rank = null; a.resultOverride = "";
+      if(isCancelled(a)){
+        a.cancelled = true;
+        if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
+      }else a.resultText = "";
+      if(a.sum) delete a.sum.resultOverride;
+    });
+    var d = new Date();
+    fac.confirmedAt = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() +
+      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    save(); render();
+    toast(fac.sheetName + " を抽選なしにしました");
+  };
+  var unlockBtn = $("btnUnlock");
+  if(unlockBtn) unlockBtn.onclick = async function(){
+    var ok = await modal({
+      title: "確定を取り消しますか？",
+      msg: fac.sheetName + " の確定を取り消して、抽選をやり直せるようにします。\n入力済みの確定日などはそのまま残ります。",
+      okLabel: "取り消す"
+    });
+    if(!ok) return;
+    fac.status = fac.applicants.some(function(a){ return a.rank != null; }) ? "drawing" : "pending";
+    fac.noneReason = "";
+    // 「重複なし」「抽選なし」の表示は、抽選をやり直すので結果欄から消す
+    fac.applicants.forEach(function(a){
+      if(noneMarkerText(a.resultText)) a.resultText = "";
+    });
+    fac.confirmedAt = ""; markUnprinted(fac);
+    save(); render();
+  };
+  var printFacBtn = $("btnPrintFac");
+  if(printFacBtn) printFacBtn.onclick = function(){
+    // 印刷ボタンを押したら印刷済チェックを自動で付ける（手動で外せる）
+    fac.printed = true;
+    var d = new Date();
+    fac.printedAt = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() +
+      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    save(); render();
+    // この施設の結果だけを印刷用レイアウトにして印刷ダイアログを開く
+    // （プリンターの切替は印刷ダイアログ側で手動）
+    openPrint(fac.group + " " + fac.sheetName + " 抽選結果",
+      "印刷用_" + fac.group + "_" + fac.sheetName + "_" + stamp() + ".html", facilityPrintHtml(fac));
+  };
+  var chkPrinted = $("chkPrinted");
+  if(chkPrinted) chkPrinted.addEventListener("change", function(){
+    fac.printed = chkPrinted.checked;
+    if(!chkPrinted.checked) fac.printedAt = "";
+    save(); render();
+  });
+  var addApp = $("btnAddApp");
+  if(addApp) addApp.onclick = function(){
+    var maxNo = fac.applicants.reduce(function(m,a){ return Math.max(m, Number(a.no) || 0); }, 0);
+    markUnprinted(fac);
+    fac.applicants.push({ id: uid(), no: String(maxNo + 1), name: "", rand: null, rank: null,
+      resultText: "", cancelled: false, date: "", g: "", h: "", wishes: ["","","","",""] });
+    save(); render();
+    var inputs = document.querySelectorAll('input[data-field="name"]');
+    if(inputs.length) inputs[inputs.length - 1].focus();
+  };
+  // 表内編集
+  document.querySelectorAll("[data-row]").forEach(function(tr){
+    var appId = tr.getAttribute("data-row");
+    var appObj = fac.applicants.filter(function(a){ return a.id === appId; })[0];
+    if(!appObj) return;
+    tr.querySelectorAll("[data-field]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        appObj[inp.getAttribute("data-field")] = inp.value;
+        markUnprinted(fac);
+        save();
+      });
+      inp.addEventListener("change", function(){
+        var field = inp.getAttribute("data-field");
+        // 「キャンセル」「辞退」等と入力されたら抽選対象外にする（確定後は順位を変えない）
+        if(!isCancelled(appObj) && (field === "date" || field === "name" || field === "g" || field === "h") &&
+           CANCEL_RE.test(inp.value || "")){
+          if(fac.status === "confirmed" || fac.status === "none") appObj.cancelled = false;
+          else{
+            setCancelled(fac, appObj, true);
+            toast("受付番号 " + appObj.no + " をキャンセル（抽選対象外）にしました。行は残ります");
+          }
+          save();
+        }
+        render(); // 重複警告を更新
+      });
+    });
+    tr.querySelectorAll("[data-quick]").forEach(function(btn){
+      btn.onclick = function(){
+        appObj.date = btn.getAttribute("data-quick");
+        // 「辞退」は確定日の表示だけ。抽選対象外にするのは「キャンセル」ボタン
+        if(appObj.date === "辞退"){
+          if(isCancelled(appObj)) appObj.resultText = "辞退";
+          else appObj.cancelled = false;
+        }
+        markUnprinted(fac);
+        if(appObj.date) { /* 落選・辞退時は区分等は残す（手動で消せる） */ }
+        save(); render();
+      };
+    });
+    var cancelToggle = tr.querySelector("[data-cancel-toggle]");
+    if(cancelToggle) cancelToggle.onclick = function(){
+      var toCancel = !isCancelled(appObj);
+      setCancelled(fac, appObj, toCancel);
+      save(); render();
+      toast(toCancel
+        ? "受付番号 " + appObj.no + " をキャンセル（抽選対象外）にしました。行と受付番号は残ります"
+        : "受付番号 " + appObj.no + " を抽選対象に戻しました" +
+          (fac.applicants.some(function(x){ return x.rank != null; }) ? "。抽選し直すと順位に入ります" : ""));
+    };
+    var wishToggle = tr.querySelector("[data-wish-toggle]");
+    if(wishToggle) wishToggle.onclick = function(){
+      expandedWishes[appId] = !expandedWishes[appId];
+      render();
+    };
+    var del = tr.querySelector("[data-del]");
+    if(del) del.onclick = async function(){
+      var ok = await modal({
+        title: "申込者を削除しますか？",
+        msg: "受付番号 " + appObj.no + "「" + (appObj.name || "（名前なし）") + "」を削除します。",
+        okLabel: "削除する"
+      });
+      if(!ok) return;
+      fac.applicants = fac.applicants.filter(function(a){ return a.id !== appId; });
+      markUnprinted(fac);
+      save(); render();
+    };
+  });
+  // 第1〜第5希望（メモ）
+  document.querySelectorAll("[data-wish-row]").forEach(function(tr){
+    var appId = tr.getAttribute("data-wish-row");
+    var appObj = fac.applicants.filter(function(a){ return a.id === appId; })[0];
+    if(!appObj) return;
+    tr.querySelectorAll("[data-wish]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        wishesOf(appObj)[Number(inp.getAttribute("data-wish"))] = inp.value;
+        save();
+      });
+    });
+    tr.querySelectorAll("[data-wish-apply]").forEach(function(btn){
+      btn.onclick = function(){
+        var w = wishesOf(appObj)[Number(btn.getAttribute("data-wish-apply"))];
+        if(!String(w || "").trim()){ toast("この希望は未入力です"); return; }
+        appObj.date = String(w).trim();
+        markUnprinted(fac);
+        save(); render();
+        toast("第" + (Number(btn.getAttribute("data-wish-apply")) + 1) + "希望を確定日に反映しました");
+      };
+    });
+  });
+}
+
+var drawing = false;
+function draw(fac){
+  if(drawing) return;
+  var eligible = eligibleApps(fac); // キャンセル団体は抽選対象から外す（行は残す）
+  if(eligible.length < 2) return;
+  if(fac.status === "confirmed" || fac.status === "none") return;
+  // 暗号乱数で公平に
+  fac.applicants.forEach(function(a){
+    if(isCancelled(a)){
+      a.cancelled = true; a.rand = null; a.rank = null;
+      if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
+      a.resultOverride = "";
+      if(a.sum) delete a.sum.resultOverride;
+      return;
+    }
+    var buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    a.rand = buf[0] / 4294967296;
+    a.resultText = ""; a.resultOverride = "";
+    if(a.sum) delete a.sum.resultOverride; // 抽選結果の微調整は新しい順位に追随させる
+  });
+  var order = eligible.slice().sort(function(a,b){ return a.rand - b.rand; });
+  order.forEach(function(a, i){ a.rank = i + 1; });
+  fac.status = "drawing"; fac.noneReason = "";
+  markUnprinted(fac);
+  save();
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ render(); return; }
+  drawing = true;
+  render();
+  var btn = $("btnDraw"); if(btn) btn.disabled = true;
+  // 数値が回る演出（最終値は確定済み）
+  var cells = document.querySelectorAll("tr:not(.cancelled) td.rand");
+  var ticks = 0;
+  var iv = setInterval(function(){
+    cells.forEach(function(c){ c.textContent = Math.random().toFixed(6); });
+    if(++ticks >= 6){
+      clearInterval(iv);
+      drawing = false;
+      render();
+    }
+  }, 55);
+}
+
+async function addFacilityFlow(){
+  var name = await modal({
+    title: "施設を追加", msg: "施設名を入力してください。", input: true,
+    placeholder: "例）第1会議室", okLabel: "追加する"
+  });
+  if(name == null || !String(name).trim()) return;
+  var fac = { id: uid(), group: "手動追加", sheetName: String(name).trim(),
+    heading: "■" + String(name).trim(), gLabel: "区分", hLabel: "同時利用",
+    status: "pending", confirmedAt: "", printed: false, printedAt: "",
+    colWidths: [3.25,9,18.125,14.375,17.375,26.5,13,13], printScale: 75, applicants: [] };
+  state.facilities.push(fac);
+  state.activeId = fac.id;
+  state.view = "facility";
+  save(); render();
+}
+
+/* ---------- Excel 読み込み ---------- */
+async function handleFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []).filter(function(f){
+    return /\.(xlsm|xlsx)$/i.test(f.name);
+  });
+  if(!files.length){ toast("Excelファイル（.xlsm / .xlsx）を選んでください"); return; }
+  var messages = [];
+  for(var i = 0; i < files.length; i++){
+    try{
+      var buf = await files[i].arrayBuffer();
+      var parsed = await parseWorkbook(buf, files[i].name);
+      if(!parsed.facilities.length){
+        messages.push(files[i].name + "：施設シートが見つかりませんでした");
+        continue;
+      }
+      var existing = state.facilities.filter(function(f){ return f.group === parsed.group; });
+      if(existing.length){
+        var inProgress = existing.some(function(f){
+          return f.status === "drawing" || f.status === "confirmed" || f.status === "none";
+        });
+        if(inProgress){
+          var ok = await modal({
+            title: parsed.group + "のデータを置き換えますか？",
+            msg: parsed.group + "は抽選・確定が進んでいます。\n「" + files[i].name + "」を読み込むと、" +
+              parsed.group + "の現在の内容は置き換わります。",
+            okLabel: "置き換える"
+          });
+          if(!ok){ messages.push(files[i].name + "：読み込みを中止しました"); continue; }
+        }
+        state.facilities = state.facilities.filter(function(f){ return f.group !== parsed.group; });
+      }
+      state.facilities = state.facilities.concat(parsed.facilities);
+      var total = parsed.facilities.reduce(function(s,f){ return s + f.applicants.length; }, 0);
+      var noneCount = parsed.facilities.filter(function(f){ return f.status === "none"; }).length;
+      messages.push(parsed.group + "：" + parsed.facilities.length + "施設・申込" + total + "件を読み込みました" +
+        (noneCount ? "（うち抽選なし" + noneCount + "施設）" : ""));
+    }catch(e){
+      messages.push(files[i].name + "：読み込めませんでした（" + e.message + "）");
+    }
+  }
+  if(state.facilities.length && !activeFac()) state.activeId = orderedFacilities()[0].id;
+  if(state.facilities.length && !state.facilities.some(function(f){ return f.id === state.activeId; }))
+    state.activeId = orderedFacilities()[0].id;
+  state.view = "facility";
+  save(); render();
+  toast(messages.join("／"));
+}
+
+/* ============================================================
+   書き出し（CSV / Excel）
+   ============================================================ */
+function download(blob, filename){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function stamp(){
+  var d = new Date();
+  return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate());
+}
+function exportCsv(){
+  var rows = [["区分（本館/別館）","施設","見出し","受付番号","団体名/氏名","順位決め数値","抽選結果","確定日","G列項目","G列","H列項目","H列","状態","印刷済","第1希望","第2希望","第3希望","第4希望","第5希望","抽選対象"]];
+  orderedFacilities().forEach(function(fac){
+    var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
+    if(!noOrder.length)
+      rows.push([fac.group, fac.sheetName, fac.heading, "", "（申込なし）", "", "", "", fac.gLabel, "", fac.hLabel, "", fac.status, fac.printed ? "印刷済" : "未印刷", "", "", "", "", "", ""]);
+    noOrder.forEach(function(a, idx){
+      rows.push([fac.group, fac.sheetName, fac.heading, a.no, a.name,
+        a.rand != null ? a.rand : "", resultLabelRaw(fac, a, idx), a.date,
+        fac.gLabel, a.g, fac.hLabel, a.h, fac.status, fac.printed ? "印刷済" : "未印刷"]
+        .concat(wishesOf(a), isCancelled(a) ? "キャンセル（抽選対象外）" : "対象"));
+    });
+  });
+  var csv = rows.map(function(r){
+    return r.map(function(v){
+      var s = String(v == null ? "" : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(",");
+  }).join("\r\n");
+  download(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
+    "施設予約抽選結果_" + stamp() + ".csv");
+  toast("CSVを書き出しました");
+}
+
+/* --- XLSX 書き出し（ZIP無圧縮＋インライン文字列） --- */
+var CRC_TABLE = null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE = [];
+    for(var n = 0; n < 256; n++){
+      var c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for(var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  var enc = new TextEncoder();
+  var chunks = [], central = [], offset = 0;
+  var now = new Date();
+  var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  files.forEach(function(f){
+    var nameBytes = enc.encode(f.name);
+    var data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    var crc = crc32(data);
+    var local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); // UTF-8
+    local.setUint16(8, 0, true);      // stored
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    var cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, data.length, true);
+    cen.setUint32(24, data.length, true);
+    cen.setUint16(28, nameBytes.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  });
+  var cdSize = central.reduce(function(s,c){ return s + c.length; }, 0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]),
+    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xmlEsc(s){
+  return String(s == null ? "" : s)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function colName(i){
+  var s = "";
+  i += 1;
+  while(i > 0){ var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function sheetXml(rows, widths, freezeRows){
+  var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  if(freezeRows) // 100行でも見出しが見えるよう上部を固定する
+    xml += '<sheetViews><sheetView workbookViewId="0">' +
+      '<pane ySplit="' + freezeRows + '" topLeftCell="A' + (freezeRows + 1) +
+      '" activePane="bottomLeft" state="frozen"/>' +
+      '<selection pane="bottomLeft" activeCell="A' + (freezeRows + 1) +
+      '" sqref="A' + (freezeRows + 1) + '"/></sheetView></sheetViews>';
+  if(widths){
+    xml += "<cols>" + widths.map(function(w,i){
+      return '<col min="' + (i+1) + '" max="' + (i+1) + '" width="' + w + '" customWidth="1"/>';
+    }).join("") + "</cols>";
+  }
+  xml += "<sheetData>";
+  rows.forEach(function(row, r){
+    xml += '<row r="' + (r + 1) + '">';
+    row.forEach(function(cell, c){
+      if(cell == null || cell === "") return;
+      var ref = colName(c) + (r + 1);
+      var style = cell && cell.s ? ' s="' + cell.s + '"' : "";
+      var v = cell && cell.v !== undefined ? cell.v : cell;
+      if(typeof v === "number")
+        xml += '<c r="' + ref + '"' + style + '><v>' + v + '</v></c>';
+      else
+        xml += '<c r="' + ref + '" t="inlineStr"' + style + '><is><t xml:space="preserve">' +
+          xmlEsc(v) + '</t></is></c>';
+    });
+    xml += "</row>";
+  });
+  xml += "</sheetData>" +
+    '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
+    '<pageSetup paperSize="9" orientation="portrait" scale="72"/>' +
+    "</worksheet>";
+  return xml;
+}
+function exportXlsx(onlySummary){
+  var sheets = []; // {name, rows, widths}
+  var ordered = orderedFacilities();
+  var groups = [];
+  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
+  // 集約シート（本館・別館ごと、元Excelの集約シート形式）
+  groups.forEach(function(g){
+    var sumRows = [
+      [{ v: g + "施設の施設予約抽選　抽選結果", s: 1 }, "", "", "", "", "", { v: todayWareki(), s: 1 }],
+      []
+    ];
+    ordered.filter(function(f){ return f.group === g; }).forEach(function(fac){
+      var suffix = fac.applicants.length === 0 ? "：申込なし" : "";
+      sumRows.push(["", { v: sumHeading(fac) + suffix, s: 2 }]);
+      if(fac.applicants.length){
+        var head = ["", "受付番号", "団体名/氏名", "確定日"];
+        if(fac.gLabel) head.push(fac.gLabel);
+        if(fac.hLabel) head.push(fac.hLabel);
+        head.push("抽選結果");
+        sumRows.push(head.map(function(h){ return h ? { v: h, s: 3 } : ""; }));
+        var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
+        noOrder.forEach(function(a, idx){
+          // 微調整していない項目は施設側の現在の値そのまま（順にコピーした状態）
+          var no = sumValue(fac, a, "no", idx);
+          var res = sumValue(fac, a, "resultOverride", idx);
+          var row = ["",
+            { v: no !== "" && !isNaN(Number(no)) ? Number(no) : no, s: 3 },
+            { v: sumValue(fac, a, "name", idx), s: 4 },
+            { v: sumValue(fac, a, "date", idx), s: 3 }];
+          if(fac.gLabel) row.push({ v: sumValue(fac, a, "g", idx), s: 3 });
+          if(fac.hLabel) row.push({ v: sumValue(fac, a, "h", idx), s: 3 });
+          row.push({ v: res !== "" && !isNaN(Number(res)) ? Number(res) : res, s: 3 });
+          sumRows.push(row);
+        });
+      }
+      sumRows.push([]);
+    });
+    // 集約シートは施設が縦に並ぶため、繰り返すのは1行目のタイトルだけ
+    // （施設見出し・列見出しは各施設の位置にあるものを使う）
+    sheets.push({ name: g, rows: sumRows, freezeRows: 2, printTitleRows: "1:1",
+      widths: [3.25, 11, 34, 28, 18, 24, 14] });
+  });
+  // 施設ごとシート（元のExcelと同じ並び B〜H列＋第1〜第5希望 I〜M列）
+  if(!onlySummary) ordered.forEach(function(fac){
+    var rows = [];
+    rows.push(["", { v: fac.heading, s: 2 }]);
+    rows.push(["", "受付番号", "団体名/氏名", "順位決め数値", "抽選結果", "確定日",
+      fac.gLabel || "", fac.hLabel || "",
+      "第1希望", "第2希望", "第3希望", "第4希望", "第5希望"]
+      .map(function(h){ return h ? { v: h, s: 1 } : ""; }));
+    var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
+    noOrder.forEach(function(a, idx){
+      var res = resultLabelRaw(fac, a, idx);
+      rows.push(["", isNaN(Number(a.no)) ? a.no : Number(a.no), a.name,
+        a.rand != null ? a.rand : "",
+        res !== "" && !isNaN(Number(res)) ? Number(res) : res,
+        a.date, a.g, a.h].concat(wishesOf(a)));
+    });
+    sheets.push({ name: fac.sheetName, rows: rows, freezeRows: 2, printTitleRows: "1:2",
+      widths: [3, 11, 30, 16, 11, 24, 16, 24, 22, 22, 22, 22, 22] });
+  });
+  // シート名をExcel仕様に合わせる
+  var used = {};
+  sheets.forEach(function(s){
+    var n = s.name.replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31) || "シート";
+    var base = n, k = 2;
+    while(used[n]){ n = base.slice(0, 28) + "(" + (k++) + ")"; }
+    used[n] = true; s.name = n;
+  });
+  var files = [];
+  var overrides = sheets.map(function(s, i){
+    return '<Override PartName="/xl/worksheets/sheet' + (i+1) +
+      '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+  }).join("");
+  files.push({ name: "[Content_Types].xml", data:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    overrides + '</Types>' });
+  files.push({ name: "_rels/.rels", data:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>' });
+  files.push({ name: "xl/workbook.xml", data:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+    sheets.map(function(s, i){
+      return '<sheet name="' + xmlEsc(s.name) + '" sheetId="' + (i+1) + '" r:id="rId' + (i+1) + '"/>';
+    }).join("") + '</sheets>' +
+    // 印刷時、複数ページになっても見出し行（1〜2行目）を各ページに繰り返す
+    '<definedNames>' + sheets.map(function(s, i){
+      return s.printTitleRows
+        ? '<definedName name="_xlnm.Print_Titles" localSheetId="' + i + '">\'' +
+          xmlEsc(s.name.replace(/'/g, "''")) + '\'!$' +
+          s.printTitleRows.replace(":", ":$") + '</definedName>'
+        : "";
+    }).join("") + '</definedNames></workbook>' });
+  files.push({ name: "xl/_rels/workbook.xml.rels", data:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    sheets.map(function(s, i){
+      return '<Relationship Id="rId' + (i+1) +
+        '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i+1) + '.xml"/>';
+    }).join("") +
+    '<Relationship Id="rId' + (sheets.length + 1) +
+      '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>' });
+  files.push({ name: "xl/styles.xml", data:
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="3"><font><sz val="11"/><name val="Yu Gothic"/></font>' +
+    '<font><b/><sz val="11"/><name val="Yu Gothic"/></font>' +
+    '<font><b/><sz val="13"/><name val="Yu Gothic"/></font></fonts>' +
+    '<fills count="2"><fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="gray125"/></fill></fills>' +
+    '<borders count="2"><border/><border>' +
+    '<left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">' +
+    '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">' +
+    '<alignment vertical="center" wrapText="1"/></xf></cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>' });
+  sheets.forEach(function(s, i){
+    files.push({ name: "xl/worksheets/sheet" + (i+1) + ".xml", data: sheetXml(s.rows, s.widths, s.freezeRows) });
+  });
+  download(zipStore(files),
+    (onlySummary ? "施設予約抽選_集約（本館・別館）_" : "施設予約抽選結果_") + stamp() + ".xlsx");
+  toast(onlySummary
+    ? "集約Excel（" + groups.join("・") + "）を書き出しました" +
+      (countSummaryAdjustments() ? "" : "（微調整なし・施設の内容そのまま）")
+    : "Excelを書き出しました");
+}
+
+/* ============================================================
+   初期化・ツールバー
+   ============================================================ */
+loadSaved();
+render();
+
+$("btnImport").onclick = function(){ $("fileExcel").click(); };
+$("fileExcel").addEventListener("change", function(e){
+  handleFiles(e.target.files);
+  e.target.value = "";
+});
+$("btnSummary").onclick = function(){
+  state.view = state.view === "summary" ? "facility" : "summary";
+  save(); render();
+};
+$("btnPrint").onclick = function(){
+  state.view = "summary";
+  save(); render();
+  openPrint("施設予約抽選 集約",
+    "印刷用_施設予約抽選_集約_" + stamp() + ".html", summaryPrintHtml("all"));
+};
+$("btnExportCsv").onclick = exportCsv;
+$("btnExportXlsx").onclick = function(){ exportXlsx(false); };
+$("btnExportSummaryXlsx").onclick = function(){ exportXlsx(true); };
+$("btnClear").onclick = async function(){
+  if(!state.facilities.length){ toast("消去するデータがありません"); return; }
+  var ok = await modal({
+    title: "すべて消去しますか？",
+    msg: "読み込んだ施設・申込者・抽選結果をすべて消去します。\n必要なら先にExcel書き出しをしてください。",
+    okLabel: "すべて消去する"
+  });
+  if(!ok) return;
+  state = { facilities: [], activeId: null, view: "facility", sortMode: "rank" };
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  render();
+  toast("すべて消去しました");
+};
+
+/* 画面全体へのドラッグ＆ドロップ */
+var dragDepth = 0;
+window.addEventListener("dragenter", function(e){
+  e.preventDefault();
+  dragDepth++;
+  $("dragOverlay").classList.add("show");
+});
+window.addEventListener("dragleave", function(e){
+  dragDepth--;
+  if(dragDepth <= 0){ dragDepth = 0; $("dragOverlay").classList.remove("show"); }
+});
+window.addEventListener("dragover", function(e){ e.preventDefault(); });
+window.addEventListener("drop", function(e){
+  e.preventDefault();
+  dragDepth = 0;
+  $("dragOverlay").classList.remove("show");
+  if(e.dataTransfer && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+</script>
+</body>
+</html>
