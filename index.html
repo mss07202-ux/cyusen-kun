@@ -48,6 +48,9 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .btn.danger{color:var(--bad)}
 .btn.small{min-height:2rem;padding:.25rem .6rem;font-size:.85rem}
 .saved-note{font-size:.8rem;color:var(--sub)}
+.summary-check{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);
+  border-radius:.55rem;padding:.42rem .7rem;background:var(--panel2);font-weight:600;cursor:pointer;min-height:2.5rem;font-size:.9rem}
+.summary-check input{width:1.15rem;height:1.15rem;accent-color:var(--ok)}
 
 /* ---------- layout ---------- */
 .layout{display:grid;grid-template-columns:clamp(180px,var(--fac-w,clamp(240px,18vw,302px)),45vw) 10px minmax(0,1fr);gap:.35rem;width:100%;max-width:none;margin:0;padding:1rem}
@@ -336,6 +339,9 @@ table.xl-screen td.date,table.xl-screen td.kubun,table.xl-screen td.status-col{v
 <header class="toolbar no-print">
   <button class="btn primary" id="btnImport" type="button">Excelを読み込む</button>
   <span class="spacer"></span>
+  <label class="summary-check" title="出力するExcelの中で、各施設の結果を集約シートへ転記し、団体名列を隠して市提出・HP公開用に整形します">
+    <input type="checkbox" id="chkSummaryFormat" checked>集約も転記・整形
+  </label>
   <button class="btn small" id="btnWriteBack" type="button" title="読み込んだ元のExcelの書式・シート構成のまま結果を書き戻します。.xlsm（マクロ付き）はマクロを残して.xlsmで、.xlsxは.xlsxで出力します">元のExcelに結果を入れて出力</button>
   <button class="btn small danger" id="btnClear" type="button">全消去</button>
   <span class="saved-note" id="savedNote"></span>
@@ -1252,7 +1258,7 @@ function sumValue(fac, app, field, idxInNoOrder){
 function render(){
   var app = $("app");
   var has = state.facilities.length > 0;
-  ["btnWriteBack"].forEach(function(id){ $(id).disabled = !has; });
+  ["btnWriteBack", "chkSummaryFormat"].forEach(function(id){ $(id).disabled = !has; });
   if(!has){ app.innerHTML = emptyHtml(); bindEmpty(); return; }
 
   var ordered = orderedFacilities();
@@ -1303,7 +1309,7 @@ function emptyHtml(){
     '<div class="steps">' +
       '<div class="step"><span class="n">1</span><h3>Excelを読み込む</h3><p>施設ごとに申込者一覧が表示されます。目次などのシートは施設一覧には出しません（集約シートは元のExcelへ書き戻すときに更新されます）。</p></div>' +
       '<div class="step"><span class="n">2</span><h3>部屋ごとに抽選</h3><p>抽選ボタンは何回でも押せます。乱数の小さい順に順位が決まります。キャンセル団体は抽選対象から外し、残りの団体だけで順位を振ります（行は残り、確定日には「キャンセル」と入ります）。施設一覧の表示は、申込0件が「申込なし」、確定日と区分で判定して日程の重複がなければ「重複なし」、重複があるか判定できない場合は「未実施」です（同じ日でも午前と夜間なら重複になりません）。Excelに「重複なし」「抽選なし」と表示がある施設は抽選なしとして読み込みます。それ以外で抽選が不要な施設は「抽選なしにする」ボタンで設定してください。その時に抽選結果へ「重複なし」と入れるかどうか選べます（入れる場合は申込者全行分つなげたセルに表示されます）。決まったら「確定」で固定します。確定後は確定日・区分・同時利用などの入力はできなくなり、「確定を取り消す」と再び入力できます。</p></div>' +
-      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日は初日・最終日の2か所に西暦で入力（カレンダー選択も可）すると和暦で表示されます。区分も初日・最終日の2か所に入力できます。同時利用はホールの施設だけ入力欄があります。終わったら「元のExcelに結果を入れて出力」で、読み込んだ元のExcelに結果を書き戻して元の書式のまま出せます（集約シートもその中で更新されます）（.xlsmはマクロを残して.xlsm、.xlsxは.xlsxで出力）。</p></div>' +
+      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日は初日・最終日の2か所に西暦で入力（カレンダー選択も可）すると和暦で表示されます。区分も初日・最終日の2か所に入力できます。同時利用はホールの施設だけ入力欄があります。終わったら「元のExcelに結果を入れて出力」で、読み込んだ元のExcelに結果を書き戻して元の書式のまま出せます。「集約も転記・整形」が入っていれば、集約シートも作り直して団体名列を隠し、市提出・HP公開用に整形します（.xlsmはマクロを残して.xlsm、.xlsxは.xlsxで出力）。</p></div>' +
     '</div></div>';
 }
 function bindEmpty(){
@@ -2691,6 +2697,18 @@ function writeFacilitySheet(doc, fac, shared, dateStyles){
   // （入れない・抽選結果が入る場合は結合なし。元のExcelと同じ形）
   var firstRow = pairs.length ? Math.min.apply(null, pairs.map(function(p){ return p.row; })) : 3;
   var lastRow = pairs.length ? Math.max.apply(null, pairs.map(function(p){ return p.row; })) : 9999;
+  // 団体名が空欄の辞退行まで含めた既存の「重複なし」結合は、その範囲を保つ
+  var mergeFirstRow = firstRow, mergeLastRow = lastRow;
+  if(mergeNoneInfo(fac)){
+    els(doc, "mergeCell").forEach(function(mc){
+      var m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(mc.getAttribute("ref") || "");
+      if(m && colIndex(m[1]) === 4 && colIndex(m[3]) === 4 &&
+         Number(m[4]) >= firstRow && Number(m[2]) <= lastRow){
+        mergeFirstRow = Math.min(mergeFirstRow, Number(m[2]));
+        mergeLastRow = Math.max(mergeLastRow, Number(m[4]));
+      }
+    });
+  }
   removeColumnMerges(doc, 4, firstRow, lastRow);
   var randRows = pairs.filter(function(p){
     return !isCancelled(p.a) && p.a.rand != null;
@@ -2702,7 +2720,7 @@ function writeFacilitySheet(doc, fac, shared, dateStyles){
     var cancelled = isCancelled(a);
     // 結合する場合は先頭行のセルにだけ「重複なし」と入れる（元のExcelと同じ）
     var res = mergeNoneInfo(fac)
-      ? (row === firstRow ? "重複なし" : "")
+      ? (row === mergeFirstRow ? "重複なし" : "")
       : resultLabelRaw(fac, a, 0);
     setSheetCell(doc, row, 1, a.no !== "" && !isNaN(Number(a.no)) ? { num: Number(a.no) } : a.no);
     setSheetCell(doc, row, 2, a.name);
@@ -2739,7 +2757,7 @@ function writeFacilitySheet(doc, fac, shared, dateStyles){
     if(fac.hLabel) setSheetCell(doc, row, 7,
       (fac.hLabel === "区分" ? effectiveKubun(fac, a) : a.h) || null);
   });
-  if(mergeNoneInfo(fac)) setColumnMerge(doc, 4, firstRow, lastRow);
+  if(mergeNoneInfo(fac)) setColumnMerge(doc, 4, mergeFirstRow, mergeLastRow);
 }
 function matchFacByHeading(text, facs){
   var key = normalizeFacKey(text);
@@ -2840,7 +2858,703 @@ function writeSummarySheet(doc, facs, shared, dateStyles){
       setColumnMerge(doc, resCol, firstRow, lastRow);
   });
 }
-async function buildWriteBackBlob(group){
+/* ============================================================
+   集約シートの転記・整形（集約マクロ＋手動整形の再現）
+   施設シートの見出し・列見出し・申込行をシート順に積み、
+   順位決め数値の列を除いた形（B受付番号 C団体名 D抽選結果
+   E確定日 F区分／施設名 G同時利用／区分／施設名）にする。
+   団体名列は必ず非表示。値はそのまま持っていき、書式だけ
+   市提出・HP公開用の完成形に整える。
+   ============================================================ */
+var SUMMARY_COL_WIDTHS = [3.25, 13, 0, 16.75, 31.5, 18.25, 21.75];
+var SUMMARY_PAGE_CAPACITY = 990; // A4縦・倍率72%で1ページに入る行高の目安(pt)
+var SUMMARY_DATE_FORMAT = '[$-411]ggge"年"m"月"d"日"\\(aaa\\)';
+var SUMMARY_DATE_END_FORMAT = '"～"d"日"\\(aaa\\)';
+var SUMMARY_TITLE_DATE_FORMAT = '[$-411]ggge"年"m"月"d"日"';
+function summarySerialToIso(serial){
+  var d = new Date(Math.round((Number(serial) - 25569) * 86400 * 1000));
+  return isoDate(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+}
+function summaryValueDisplay(value, kind){
+  if(value === null || value === undefined || value === "") return "";
+  if(typeof value === "object" && value.num !== undefined){
+    if(kind === "date") return formatWarekiIso(summarySerialToIso(value.num));
+    if(kind === "dateEnd"){
+      var p = isoParts(summarySerialToIso(value.num));
+      return p ? formatGalleryEnd(addDaysIso(isoDate(p.y, p.m, p.d), -6)) : "";
+    }
+    if(kind === "titleDate"){
+      var tp = isoParts(summarySerialToIso(value.num));
+      return tp ? formatWarekiIso(isoDate(tp.y, tp.m, tp.d)).replace(/\(.\)$/, "") : "";
+    }
+    return String(value.num);
+  }
+  return String(value);
+}
+function summaryCell(value, kind){
+  if(value === "") value = null;
+  return { value: value, kind: kind, display: summaryValueDisplay(value, kind) };
+}
+function summaryTextWidthUnits(text){
+  var width = 0;
+  String(text || "").split("").forEach(function(ch){
+    var code = ch.charCodeAt(0);
+    if(ch === "\t") width += 4;
+    else if(code >= 0x1100 && (code <= 0x115F || code === 0x2329 || code === 0x232A ||
+      (code >= 0x2E80 && code <= 0xA4CF) || (code >= 0xAC00 && code <= 0xD7A3) ||
+      (code >= 0xF900 && code <= 0xFAFF) || (code >= 0xFE30 && code <= 0xFE6F) ||
+      (code >= 0xFF00 && code <= 0xFF60) || (code >= 0xFFE0 && code <= 0xFFE6)))
+      width += 2;
+    else width += 1;
+  });
+  return width;
+}
+function summaryWrappedLines(text, colWidth, fontSize){
+  if(!text) return 1;
+  var capacity = Math.max(4, (colWidth - 4) * 11 / fontSize);
+  return String(text).split(/\r\n|\r|\n/).reduce(function(sum, line){
+    return sum + Math.max(1, Math.ceil(summaryTextWidthUnits(line) / capacity));
+  }, 0);
+}
+function summaryDataRowHeight(cells){
+  var lines = 1;
+  Object.keys(cells).forEach(function(colKey){
+    var col = Number(colKey);
+    if(col === 2) return; // 非表示の団体名列では行高を決めない
+    var cell = cells[col];
+    var fontSize = col === 1 ? 20
+      : (col === 3 && /^(重複なし|抽選なし)$/.test(cell.display) ? 20 : 12);
+    lines = Math.max(lines,
+      summaryWrappedLines(cell.display, SUMMARY_COL_WIDTHS[col], fontSize));
+  });
+  return Math.max(33, Math.ceil(lines * 13.5 / 0.75) * 0.75);
+}
+function summaryHeadingFontSize(text){
+  var width = summaryTextWidthUnits(text);
+  var capacity = 89; // B〜G列に12ptで入る目安
+  if(width <= capacity) return 12;
+  return Math.max(9, Math.floor(12 * capacity / width));
+}
+/* アプリの申込者として読み込まれていない行（団体名が空欄で
+   「辞退」等だけ入っている行）も、集約マクロと同じく転記する */
+function summaryExtraRows(doc, fac, shared){
+  var grid = sheetCellMap(doc, shared);
+  var usedRows = {};
+  fac.applicants.forEach(function(a){ if(a.srcRow) usedRows[a.srcRow] = true; });
+  var rows = [];
+  Object.keys(grid).map(Number).sort(function(a, b){ return a - b; }).forEach(function(r){
+    if(r < 3 || usedRows[r]) return;
+    function cell(col){ return grid[r] && grid[r][col] ? grid[r][col] : null; }
+    function text(col){
+      var c = cell(col);
+      return c && c.v !== null && c.v !== undefined ? String(c.v).trim() : "";
+    }
+    var meaningful = [2, 4, 5, 6, 7].some(function(col){ return text(col) !== ""; });
+    if(!meaningful) return;
+    var no = text(1), name = text(2);
+    if(fac.applicants.some(function(a){
+      return String(a.no).trim() === no && a.name === name;
+    })) return;
+    rows.push({
+      srcRow: r, no: no, name: name,
+      resultCell: cell(4), dateCell: cell(5), gCell: cell(6), hCell: cell(7)
+    });
+  });
+  return rows;
+}
+function summaryRawCellValue(cell){
+  if(!cell || cell.v === null || cell.v === undefined ||
+     String(cell.v).trim() === "") return null;
+  if((cell.t === "n" || !cell.t) && !isNaN(Number(cell.v)))
+    return { num: Number(cell.v) };
+  return String(cell.v);
+}
+function summaryDateValue(fac, a, dateStyles){
+  var styles = {};
+  Object.keys(dateStyles || {}).forEach(function(k){ styles[k] = true; });
+  styles[0] = true;
+  return dateWriteValue(fac, a,
+    { el: { getAttribute: function(){ return "0"; } } }, styles, true);
+}
+function buildSummaryModel(group, facs, extraRowsByFac, title, dateStyles){
+  var rows = [], blocks = [];
+  var today = new Date();
+  var todaySerial = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) /
+    86400000 + 25569;
+  rows.push({ row: 1, type: "title", height: 21, cells: {
+    0: summaryCell(title, "title"),
+    6: summaryCell({ num: todaySerial }, "titleDate")
+  }});
+  rows.push({ row: 2, type: "blank", height: 18.75, cells: {} });
+  var cursor = 3;
+  facs.forEach(function(fac, facIndex){
+    if(facIndex > 0){
+      rows.push({ row: cursor, type: "blank", height: 18.75, cells: {} });
+      cursor++;
+    }
+    var gallery = isGalleryFac(fac);
+    var lastCol = gallery || fac.hLabel ? 6 : (fac.gLabel ? 5 : 4);
+    var noneLabel = noneLabelActive(fac);
+    var combined = [];
+    fac.applicants.forEach(function(a){
+      var result = noneLabel ? "" : resultLabelRaw(fac, a, 0);
+      var gValue = gallery
+        ? gallerySummaryEndValue(a,
+            { el: { getAttribute: function(){ return "0"; } } }, {})
+        : (fac.gLabel ? sumValue(fac, a, "g", 0) : null);
+      combined.push({
+        no: a.no, name: a.name, srcRow: a.srcRow || 0,
+        result: result === "" ? null
+          : (!isNaN(Number(result)) ? { num: Number(result) } : result),
+        date: summaryDateValue(fac, a, dateStyles),
+        g: gValue === "" ? null : gValue,
+        h: fac.hLabel ? (sumValue(fac, a, "h", 0) || null) : null
+      });
+    });
+    (extraRowsByFac[fac.id] || []).forEach(function(extra){
+      var date = summaryRawCellValue(extra.dateCell);
+      var gValue = summaryRawCellValue(extra.gCell);
+      if(gallery && gValue && typeof gValue === "object" &&
+         gValue.num !== undefined)
+        gValue = summaryValueDisplay(gValue, "dateEnd");
+      if(gallery && (gValue === null || gValue === "") &&
+         date && typeof date === "object" && date.num !== undefined)
+        gValue = summaryValueDisplay({ num: date.num + 6 }, "dateEnd");
+      combined.push({
+        no: extra.no, name: extra.name, srcRow: extra.srcRow,
+        result: noneLabel ? null : summaryRawCellValue(extra.resultCell),
+        date: date, g: gValue, h: summaryRawCellValue(extra.hCell)
+      });
+    });
+    combined.sort(function(x, y){
+      var xn = Number(x.no), yn = Number(y.no);
+      if(!isNaN(xn) && !isNaN(yn) && xn !== yn) return xn - yn;
+      return (x.srcRow || 0) - (y.srcRow || 0);
+    });
+    if(noneLabel && combined.length) combined[0].result = "重複なし";
+
+    var headingRow = cursor;
+    var heading = String(fac.heading || ("■" + fac.sheetName))
+      .replace(/：申込なし$/, "");
+    if(combined.length === 0) heading += "：申込なし";
+    rows.push({ row: cursor, type: "heading", height: 30, fac: fac,
+      fontSize: summaryHeadingFontSize(heading),
+      cells: { 1: summaryCell(heading, "heading") } });
+    cursor++;
+    var block = {
+      fac: fac, headingRow: headingRow,
+      startRow: facIndex === 0 ? 1 : headingRow,
+      endRow: headingRow, lastCol: lastCol,
+      mergeResult: noneLabel && combined.length > 1,
+      firstDataRow: 0, lastDataRow: 0
+    };
+    if(combined.length){
+      var labels = { 1: "受付番号", 2: "団体名/氏名", 3: "抽選結果", 4: "確定日" };
+      var kinds = { 1: "header", 2: "header", 3: "header", 4: "header" };
+      if(gallery){
+        labels[5] = ""; kinds[5] = "header";
+        labels[6] = fac.hLabel || "施設名"; kinds[6] = "header";
+      }else{
+        if(fac.gLabel){ labels[5] = fac.gLabel; kinds[5] = "header"; }
+        if(fac.hLabel){ labels[6] = fac.hLabel; kinds[6] = "header"; }
+      }
+      var headerCells = {};
+      for(var hc = 1; hc <= lastCol; hc++)
+        headerCells[hc] = summaryCell(labels[hc] || null, kinds[hc] || "header");
+      rows.push({ row: cursor, type: "header", height: 19.5, fac: fac,
+        lastCol: lastCol, cells: headerCells });
+      cursor++;
+      block.firstDataRow = cursor;
+      combined.forEach(function(item){
+        var cells = {
+          1: summaryCell(item.no !== "" && !isNaN(Number(item.no))
+            ? { num: Number(item.no) } : (item.no || null), "no"),
+          2: summaryCell(item.name || null, "name"),
+          3: summaryCell(item.result, "result"),
+          4: summaryCell(item.date, "date")
+        };
+        if(lastCol >= 5)
+          cells[5] = summaryCell(item.g,
+            gallery ? "dateEnd" : (fac.gLabel === "同時利用" ? "simultaneous" : "extra"));
+        if(lastCol >= 6)
+          cells[6] = summaryCell(item.h,
+            fac.hLabel === "同時利用" ? "simultaneous" : "extra");
+        rows.push({ row: cursor, type: "data", fac: fac, lastCol: lastCol,
+          height: summaryDataRowHeight(cells), cells: cells });
+        cursor++;
+      });
+      block.lastDataRow = cursor - 1;
+      block.endRow = block.lastDataRow;
+    }
+    blocks.push(block);
+  });
+  var model = {
+    title: title, rows: rows, blocks: blocks, maxRow: cursor - 1,
+    breaks: [], pageCount: 1
+  };
+  model.breaks = calculateSummaryBreaks(model);
+  model.pageCount = model.breaks.length + 1;
+  return model;
+}
+function calculateSummaryBreaks(model){
+  var heights = {};
+  var total = 0;
+  model.rows.forEach(function(r){ heights[r.row] = r.height; total += r.height; });
+  if(total <= SUMMARY_PAGE_CAPACITY) return [];
+  var units = [];
+  model.blocks.forEach(function(block){
+    var blockHeight = 0, r;
+    for(r = block.startRow; r <= block.endRow; r++) blockHeight += heights[r] || 0;
+    if(blockHeight <= SUMMARY_PAGE_CAPACITY){
+      units.push({ start: block.startRow, end: block.endRow, height: blockHeight });
+      return;
+    }
+    // 1施設で1ページを超える場合だけ、その施設の中で分ける
+    var chunkStart = block.startRow, chunkHeight = 0;
+    for(r = block.startRow; r <= block.endRow; r++){
+      var h = heights[r] || 0;
+      if(chunkHeight + h > SUMMARY_PAGE_CAPACITY && r > chunkStart){
+        units.push({ start: chunkStart, end: r - 1, height: chunkHeight });
+        chunkStart = r; chunkHeight = 0;
+      }
+      chunkHeight += h;
+    }
+    units.push({ start: chunkStart, end: block.endRow, height: chunkHeight });
+  });
+  var pages = Math.min(units.length, Math.ceil(total / SUMMARY_PAGE_CAPACITY));
+  if(pages <= 1) return [];
+  var prefix = [0];
+  units.forEach(function(u){ prefix.push(prefix[prefix.length - 1] + u.height); });
+  var target = total / pages;
+  var targetRows = model.maxRow / pages;
+  var dp = [], prev = [], p, i, j;
+  for(p = 0; p <= pages; p++){
+    dp.push([]); prev.push([]);
+    for(i = 0; i <= units.length; i++){ dp[p].push(Infinity); prev[p].push(-1); }
+  }
+  dp[0][0] = 0;
+  for(p = 1; p <= pages; p++){
+    for(i = p; i <= units.length - (pages - p); i++){
+      for(j = p - 1; j < i; j++){
+        if(dp[p - 1][j] === Infinity) continue;
+        var pageHeight = prefix[i] - prefix[j];
+        var pageRows = units[i - 1].end - units[j].start + 1;
+        // ページ行数を均等にしつつ、行高も大きく偏らない位置を選ぶ
+        var cost = dp[p - 1][j] +
+          Math.pow(pageRows - targetRows, 2) * 100 +
+          Math.pow((pageHeight - target) / 33, 2);
+        if(pageHeight > SUMMARY_PAGE_CAPACITY)
+          cost += Math.pow(pageHeight - SUMMARY_PAGE_CAPACITY, 2) * 20;
+        if(cost < dp[p][i]){ dp[p][i] = cost; prev[p][i] = j; }
+      }
+    }
+  }
+  var breaks = [], at = units.length;
+  for(p = pages; p > 1; p--){
+    at = prev[p][at];
+    if(at > 0) breaks.unshift(units[at].start - 1);
+  }
+  return breaks;
+}
+function createSummaryStyleBuilder(stylesDoc){
+  var ns = stylesDoc.documentElement.namespaceURI;
+  function directChild(parent, local){
+    for(var i = 0; i < parent.childNodes.length; i++){
+      var child = parent.childNodes[i];
+      if(child.nodeType === 1 && child.localName === local) return child;
+    }
+    return null;
+  }
+  function ensureList(local, beforeNames){
+    var el = directChild(stylesDoc.documentElement, local);
+    if(el) return el;
+    el = stylesDoc.createElementNS(ns, local);
+    var before = null;
+    for(var i = 0; i < stylesDoc.documentElement.childNodes.length && !before; i++){
+      var child = stylesDoc.documentElement.childNodes[i];
+      if(child.nodeType === 1 && beforeNames.indexOf(child.localName) >= 0)
+        before = child;
+    }
+    stylesDoc.documentElement.insertBefore(el, before);
+    return el;
+  }
+  var numFmts = ensureList("numFmts",
+    ["fonts", "fills", "borders", "cellStyleXfs", "cellXfs"]);
+  var fonts = ensureList("fonts", ["fills", "borders", "cellStyleXfs", "cellXfs"]);
+  var borders = ensureList("borders", ["cellStyleXfs", "cellXfs"]);
+  var cellXfs = ensureList("cellXfs", ["cellStyles", "dxfs", "tableStyles", "extLst"]);
+  var fontCache = {}, borderCache = {}, xfCache = {}, numFmtCache = {};
+  function childText(el, local){
+    var child = el ? directChild(el, local) : null;
+    return child ? child.getAttribute("val") : null;
+  }
+  function ensureNumFmt(code){
+    if(!code) return 0;
+    if(numFmtCache[code] !== undefined) return numFmtCache[code];
+    var found = null, maxId = 163;
+    els(numFmts, "numFmt").forEach(function(nf){
+      var id = Number(nf.getAttribute("numFmtId"));
+      if(id > maxId) maxId = id;
+      if(nf.getAttribute("formatCode") === code) found = id;
+    });
+    if(found === null){
+      found = maxId + 1;
+      var nf = stylesDoc.createElementNS(ns, "numFmt");
+      nf.setAttribute("numFmtId", String(found));
+      nf.setAttribute("formatCode", code);
+      numFmts.appendChild(nf);
+      numFmts.setAttribute("count", String(els(numFmts, "numFmt").length));
+    }
+    numFmtCache[code] = found;
+    return found;
+  }
+  function fontId(size, color){
+    var key = size + "|" + color;
+    if(fontCache[key] !== undefined) return fontCache[key];
+    var list = els(fonts, "font"), found = -1;
+    list.forEach(function(font, idx){
+      if(found >= 0) return;
+      var colorEl = directChild(font, "color");
+      var colorOk = color === "red"
+        ? !!colorEl && /^FFFF0000$/i.test(colorEl.getAttribute("rgb") || "")
+        : !!colorEl && (colorEl.getAttribute("theme") === "1" ||
+            /^FF000000$/i.test(colorEl.getAttribute("rgb") || ""));
+      if(childText(font, "name") === "游ゴシック" &&
+         Number(childText(font, "sz")) === size &&
+         !!directChild(font, "b") && colorOk) found = idx;
+    });
+    if(found < 0){
+      var font = stylesDoc.createElementNS(ns, "font");
+      function add(local, attrs){
+        var el = stylesDoc.createElementNS(ns, local);
+        Object.keys(attrs || {}).forEach(function(k){ el.setAttribute(k, attrs[k]); });
+        font.appendChild(el);
+      }
+      add("name", { val: "游ゴシック" });
+      add("charset", { val: "128" });
+      add("family", { val: "3" });
+      add("b", {});
+      add("color", color === "red" ? { rgb: "FFFF0000" } : { theme: "1" });
+      add("sz", { val: String(size) });
+      add("scheme", { val: "minor" });
+      fonts.appendChild(font);
+      fonts.setAttribute("count", String(els(fonts, "font").length));
+      found = els(fonts, "font").length - 1;
+    }
+    fontCache[key] = found;
+    return found;
+  }
+  function borderId(sides){
+    var key = ["left", "right", "top", "bottom"]
+      .map(function(s){ return sides[s] ? "1" : "0"; }).join("");
+    if(borderCache[key] !== undefined) return borderCache[key];
+    var list = els(borders, "border"), found = -1;
+    list.forEach(function(border, idx){
+      if(found >= 0) return;
+      var ok = ["left", "right", "top", "bottom"].every(function(side){
+        var el = directChild(border, side);
+        var style = el ? el.getAttribute("style") : null;
+        return sides[side] ? style === "thin" : !style;
+      });
+      var diagonal = directChild(border, "diagonal");
+      if(ok && !(diagonal && diagonal.getAttribute("style"))) found = idx;
+    });
+    if(found < 0){
+      var border = stylesDoc.createElementNS(ns, "border");
+      ["left", "right", "top", "bottom", "diagonal"].forEach(function(side){
+        var el = stylesDoc.createElementNS(ns, side);
+        if(sides[side]) el.setAttribute("style", "thin");
+        border.appendChild(el);
+      });
+      borders.appendChild(border);
+      borders.setAttribute("count", String(els(borders, "border").length));
+      found = els(borders, "border").length - 1;
+    }
+    borderCache[key] = found;
+    return found;
+  }
+  function style(opts){
+    var numFmtId = ensureNumFmt(opts.numFmtCode);
+    var fId = fontId(opts.fontSize || 12, opts.color || "black");
+    var bId = borderId(opts.borders || {});
+    var align = opts.align || "center";
+    var wrap = !!opts.wrap;
+    var key = [numFmtId, fId, bId, align, wrap ? 1 : 0].join("|");
+    if(xfCache[key] !== undefined) return xfCache[key];
+    var list = els(cellXfs, "xf"), found = -1;
+    list.forEach(function(xf, idx){
+      if(found >= 0) return;
+      var al = directChild(xf, "alignment");
+      if(Number(xf.getAttribute("numFmtId") || 0) === numFmtId &&
+         Number(xf.getAttribute("fontId") || 0) === fId &&
+         Number(xf.getAttribute("fillId") || 0) === 0 &&
+         Number(xf.getAttribute("borderId") || 0) === bId &&
+         xf.getAttribute("applyFont") === "1" &&
+         xf.getAttribute("applyBorder") === "1" &&
+         xf.getAttribute("applyAlignment") === "1" &&
+         (numFmtId === 0 || xf.getAttribute("applyNumberFormat") === "1") &&
+         al && (al.getAttribute("horizontal") || "general") === align &&
+         al.getAttribute("vertical") === "center" &&
+         (al.getAttribute("wrapText") === "1") === wrap &&
+         al.getAttribute("shrinkToFit") !== "1") found = idx;
+    });
+    if(found < 0){
+      var xf = stylesDoc.createElementNS(ns, "xf");
+      xf.setAttribute("numFmtId", String(numFmtId));
+      xf.setAttribute("fontId", String(fId));
+      xf.setAttribute("fillId", "0");
+      xf.setAttribute("borderId", String(bId));
+      xf.setAttribute("xfId", "0");
+      if(numFmtId) xf.setAttribute("applyNumberFormat", "1");
+      xf.setAttribute("applyFont", "1");
+      xf.setAttribute("applyFill", "1");
+      xf.setAttribute("applyBorder", "1");
+      xf.setAttribute("applyAlignment", "1");
+      var al = stylesDoc.createElementNS(ns, "alignment");
+      if(align !== "general") al.setAttribute("horizontal", align);
+      al.setAttribute("vertical", "center");
+      if(wrap) al.setAttribute("wrapText", "1");
+      xf.appendChild(al);
+      cellXfs.appendChild(xf);
+      cellXfs.setAttribute("count", String(els(cellXfs, "xf").length));
+      found = els(cellXfs, "xf").length - 1;
+    }
+    xfCache[key] = found;
+    return found;
+  }
+  return { style: style };
+}
+function summaryDirectChild(doc, local){
+  for(var i = 0; i < doc.documentElement.childNodes.length; i++){
+    var child = doc.documentElement.childNodes[i];
+    if(child.nodeType === 1 && child.localName === local) return child;
+  }
+  return null;
+}
+function ensureSummarySheetChild(doc, local, beforeNames){
+  var el = summaryDirectChild(doc, local);
+  if(el) return el;
+  el = doc.createElementNS(doc.documentElement.namespaceURI, local);
+  var before = null;
+  for(var i = 0; i < doc.documentElement.childNodes.length && !before; i++){
+    var child = doc.documentElement.childNodes[i];
+    if(child.nodeType === 1 && beforeNames.indexOf(child.localName) >= 0)
+      before = child;
+  }
+  doc.documentElement.insertBefore(el, before);
+  return el;
+}
+function rebuildSummarySheet(doc, model, styleBuilder){
+  var ns = doc.documentElement.namespaceURI;
+  var sheetData = ensureSummarySheetChild(doc, "sheetData",
+    ["sheetCalcPr", "sheetProtection", "mergeCells", "pageMargins", "pageSetup",
+     "rowBreaks", "drawing", "legacyDrawing", "AlternateContent", "extLst"]);
+  while(sheetData.firstChild) sheetData.removeChild(sheetData.firstChild);
+  var oldMerges = summaryDirectChild(doc, "mergeCells");
+  if(oldMerges) doc.documentElement.removeChild(oldMerges);
+  var blockByRow = {};
+  model.blocks.forEach(function(block){
+    for(var r = block.headingRow; r <= block.endRow; r++) blockByRow[r] = block;
+  });
+  function cellStyle(row, col, cell){
+    var block = blockByRow[row.row];
+    if(row.type === "title"){
+      return styleBuilder.style({
+        fontSize: 12, borders: {}, wrap: false,
+        align: cell.kind === "titleDate" ? "right" : "left",
+        numFmtCode: cell.kind === "titleDate" ? SUMMARY_TITLE_DATE_FORMAT : null
+      });
+    }
+    if(row.type === "heading"){
+      return styleBuilder.style({
+        fontSize: row.fontSize || 12, borders: {}, wrap: false, align: "left"
+      });
+    }
+    var borders = { left: true, right: true, top: true, bottom: true };
+    if(block && block.mergeResult && col === 3 && row.type === "data"){
+      borders.top = row.row === block.firstDataRow;
+      borders.bottom = row.row === block.lastDataRow;
+    }
+    return styleBuilder.style({
+      fontSize: row.type === "data" && col === 1 ? 20
+        : (row.type === "data" && col === 3 &&
+           /^(重複なし|抽選なし)$/.test(cell.display) ? 20 : 12),
+      color: col === 1 && row.type === "data" ? "red" : "black",
+      borders: borders, wrap: row.type === "data",
+      align: cell.kind === "simultaneous" || cell.kind === "name" ? "left" : "center",
+      numFmtCode: cell.kind === "date" ? SUMMARY_DATE_FORMAT
+        : (cell.kind === "dateEnd" ? SUMMARY_DATE_END_FORMAT : null)
+    });
+  }
+  function appendCell(rowEl, row, col, cell){
+    var c = doc.createElementNS(ns, "c");
+    c.setAttribute("r", colName(col) + row.row);
+    c.setAttribute("s", String(cellStyle(row, col, cell)));
+    if(row.type === "title" && col === 6){
+      var f = doc.createElementNS(ns, "f");
+      f.textContent = "TODAY()";
+      c.appendChild(f);
+      var fv = doc.createElementNS(ns, "v");
+      fv.textContent = String(cell.value.num);
+      c.appendChild(fv);
+    }else if(cell.value !== null && cell.value !== undefined){
+      if(typeof cell.value === "object" && cell.value.num !== undefined){
+        var v = doc.createElementNS(ns, "v");
+        v.textContent = String(cell.value.num);
+        c.appendChild(v);
+      }else{
+        c.setAttribute("t", "inlineStr");
+        var is = doc.createElementNS(ns, "is");
+        var t = doc.createElementNS(ns, "t");
+        t.setAttribute("xml:space", "preserve");
+        t.textContent = String(cell.value);
+        is.appendChild(t);
+        c.appendChild(is);
+      }
+    }
+    rowEl.appendChild(c);
+  }
+  model.rows.forEach(function(row){
+    var rowEl = doc.createElementNS(ns, "row");
+    rowEl.setAttribute("r", String(row.row));
+    rowEl.setAttribute("ht", String(row.height));
+    rowEl.setAttribute("customHeight", "1");
+    if(row.type === "title"){
+      appendCell(rowEl, row, 0, row.cells[0]);
+      appendCell(rowEl, row, 6, row.cells[6]);
+    }else if(row.type === "heading"){
+      for(var col = 1; col <= 6; col++)
+        appendCell(rowEl, row, col, row.cells[col] || summaryCell(null, "heading"));
+    }else if(row.type === "header" || row.type === "data"){
+      for(var c2 = 1; c2 <= row.lastCol; c2++)
+        appendCell(rowEl, row, c2, row.cells[c2] || summaryCell(null, "extra"));
+    }
+    sheetData.appendChild(rowEl);
+  });
+  var merges = model.blocks.filter(function(block){ return block.mergeResult; });
+  if(merges.length){
+    var mergeCells = ensureSummarySheetChild(doc, "mergeCells",
+      ["phoneticPr", "conditionalFormatting", "dataValidations", "hyperlinks",
+       "printOptions", "pageMargins", "pageSetup", "headerFooter", "rowBreaks",
+       "colBreaks", "drawing", "legacyDrawing", "AlternateContent", "extLst"]);
+    merges.forEach(function(block){
+      var mc = doc.createElementNS(ns, "mergeCell");
+      mc.setAttribute("ref", "D" + block.firstDataRow + ":D" + block.lastDataRow);
+      mergeCells.appendChild(mc);
+    });
+    mergeCells.setAttribute("count", String(merges.length));
+  }
+  // 列幅（C列=団体名は必ず非表示）
+  var cols = ensureSummarySheetChild(doc, "cols", ["sheetData"]);
+  var preservedCols = [];
+  els(cols, "col").forEach(function(colEl){
+    var mn = Number(colEl.getAttribute("min")), mx = Number(colEl.getAttribute("max"));
+    if(mx > 7) preservedCols.push({ min: Math.max(8, mn), max: mx, el: colEl });
+  });
+  while(cols.firstChild) cols.removeChild(cols.firstChild);
+  SUMMARY_COL_WIDTHS.forEach(function(width, idx){
+    var colEl = doc.createElementNS(ns, "col");
+    colEl.setAttribute("min", String(idx + 1));
+    colEl.setAttribute("max", String(idx + 1));
+    colEl.setAttribute("width", String(width));
+    if(idx === 2) colEl.setAttribute("hidden", "1");
+    colEl.setAttribute("customWidth", "1");
+    cols.appendChild(colEl);
+  });
+  preservedCols.forEach(function(item){
+    item.el.setAttribute("min", String(item.min));
+    item.el.setAttribute("max", String(item.max));
+    cols.appendChild(item.el);
+  });
+  var dimension = ensureSummarySheetChild(doc, "dimension",
+    ["sheetViews", "sheetFormatPr", "cols", "sheetData"]);
+  dimension.setAttribute("ref", "A1:G" + model.maxRow);
+  var formatPr = ensureSummarySheetChild(doc, "sheetFormatPr", ["cols", "sheetData"]);
+  formatPr.setAttribute("defaultRowHeight", "18.75");
+  var sheetPr = ensureSummarySheetChild(doc, "sheetPr",
+    ["dimension", "sheetViews", "sheetFormatPr", "cols", "sheetData"]);
+  var pageSetUpPr = null;
+  for(var i = 0; i < sheetPr.childNodes.length; i++){
+    var child = sheetPr.childNodes[i];
+    if(child.nodeType === 1 && child.localName === "pageSetUpPr") pageSetUpPr = child;
+  }
+  if(!pageSetUpPr){
+    pageSetUpPr = doc.createElementNS(ns, "pageSetUpPr");
+    sheetPr.appendChild(pageSetUpPr);
+  }
+  pageSetUpPr.setAttribute("fitToPage", "0");
+  var margins = ensureSummarySheetChild(doc, "pageMargins",
+    ["pageSetup", "headerFooter", "rowBreaks", "colBreaks", "drawing",
+     "legacyDrawing", "AlternateContent", "extLst"]);
+  margins.setAttribute("left", "0.7");
+  margins.setAttribute("right", "0.7");
+  margins.setAttribute("top", "0.75");
+  margins.setAttribute("bottom", "0.75");
+  margins.setAttribute("header", "0.3");
+  margins.setAttribute("footer", "0.3");
+  var setup = ensureSummarySheetChild(doc, "pageSetup",
+    ["headerFooter", "rowBreaks", "colBreaks", "drawing", "legacyDrawing",
+     "AlternateContent", "extLst"]);
+  setup.setAttribute("paperSize", "9"); // A4
+  setup.setAttribute("orientation", "portrait");
+  setup.setAttribute("scale", "72");
+  setup.removeAttribute("fitToWidth");
+  setup.removeAttribute("fitToHeight");
+  var oldColBreaks = summaryDirectChild(doc, "colBreaks");
+  if(oldColBreaks) doc.documentElement.removeChild(oldColBreaks);
+  var oldRowBreaks = summaryDirectChild(doc, "rowBreaks");
+  if(oldRowBreaks) doc.documentElement.removeChild(oldRowBreaks);
+  if(model.breaks.length){
+    var rowBreaks = ensureSummarySheetChild(doc, "rowBreaks",
+      ["colBreaks", "drawing", "legacyDrawing", "AlternateContent", "extLst"]);
+    model.breaks.forEach(function(id){
+      var brk = doc.createElementNS(ns, "brk");
+      brk.setAttribute("id", String(id));
+      brk.setAttribute("max", "16383");
+      brk.setAttribute("man", "1");
+      rowBreaks.appendChild(brk);
+    });
+    rowBreaks.setAttribute("count", String(model.breaks.length));
+    rowBreaks.setAttribute("manualBreakCount", String(model.breaks.length));
+  }
+}
+function setSummaryPrintAreas(wb, summarySheets, maxRow){
+  var ns = wb.documentElement.namespaceURI;
+  var definedNames = null;
+  for(var i = 0; i < wb.documentElement.childNodes.length; i++){
+    var child = wb.documentElement.childNodes[i];
+    if(child.nodeType === 1 && child.localName === "definedNames")
+      definedNames = child;
+  }
+  if(!definedNames){
+    definedNames = wb.createElementNS(ns, "definedNames");
+    var before = null;
+    for(var j = 0; j < wb.documentElement.childNodes.length && !before; j++){
+      var c = wb.documentElement.childNodes[j];
+      if(c.nodeType === 1 && ["calcPr", "oleSize", "customWorkbookViews",
+          "pivotCaches", "smartTagPr", "smartTagTypes", "webPublishing",
+          "fileRecoveryPr", "webPublishObjects", "extLst"].indexOf(c.localName) >= 0)
+        before = c;
+    }
+    wb.documentElement.insertBefore(definedNames, before);
+  }
+  summarySheets.forEach(function(sheet){
+    var found = null;
+    els(definedNames, "definedName").forEach(function(dn){
+      if(dn.getAttribute("name") === "_xlnm.Print_Area" &&
+         Number(dn.getAttribute("localSheetId")) === sheet.index) found = dn;
+    });
+    if(!found){
+      found = wb.createElementNS(ns, "definedName");
+      found.setAttribute("name", "_xlnm.Print_Area");
+      found.setAttribute("localSheetId", String(sheet.index));
+      definedNames.appendChild(found);
+    }
+    found.textContent = "'" + sheet.name.replace(/'/g, "''") +
+      "'!$A$1:$G$" + maxRow;
+  });
+}
+async function buildWriteBackBlob(group, includeSummary){
   var orig = originalFiles[group];
   var zip = readZip(orig.buf);
   var wbBuf = await zip.extract("xl/workbook.xml");
@@ -2854,16 +3568,49 @@ async function buildWriteBackBlob(group){
   var ssBuf = await zip.extract("xl/sharedStrings.xml");
   if(ssBuf) shared = els(parseXml(ssBuf), "si").map(textOfSharedItem);
   var stylesBuf = await zip.extract("xl/styles.xml");
-  var dateStyles = dateStyleIndexes(stylesBuf ? parseXml(stylesBuf) : null);
-  var sheets = els(wb, "sheet").map(function(sh){
+  var stylesDoc = stylesBuf ? parseXml(stylesBuf) : null;
+  var dateStyles = dateStyleIndexes(stylesDoc);
+  var sheets = els(wb, "sheet").map(function(sh, sheetIndex){
     var rid = sh.getAttributeNS(
       "http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id")
       || sh.getAttribute("r:id");
     var path = (rels[rid] || "").replace(/^\//, "");
     if(path.indexOf("xl/") !== 0) path = "xl/" + path.replace(/^\.\//, "");
-    return { name: sh.getAttribute("name") || "", path: path.replace("xl/xl/", "xl/") };
+    return { name: sh.getAttribute("name") || "",
+      path: path.replace("xl/xl/", "xl/"), index: sheetIndex };
   });
   var facs = state.facilities.filter(function(f){ return f.group === group; });
+  // 集約も転記・整形する場合: 集約シートの中身を作り直すための材料を先に集める。
+  // 団体名が空欄の辞退行など、アプリの申込者に入っていない行も元の施設シートから拾う。
+  var summarySheets = sheets.filter(function(s){ return /^集約/.test(s.name); });
+  var summaryModel = null, summaryStyleBuilder = null, summaryWarning = "";
+  if(includeSummary){
+    if(!summarySheets.length){
+      summaryWarning = "集約シートが見つからないため、集約の転記・整形はできませんでした";
+    }else if(!stylesDoc){
+      summaryWarning = "書式情報が見つからないため、集約の転記・整形はできませんでした";
+    }else{
+      var extraRowsByFac = {};
+      for(var fi = 0; fi < facs.length; fi++){
+        var facSheet = sheets.filter(function(s){
+          return s.name === facs[fi].sheetName;
+        })[0];
+        extraRowsByFac[facs[fi].id] = [];
+        if(facSheet){
+          var facBuf = await zip.extract(facSheet.path);
+          if(facBuf)
+            extraRowsByFac[facs[fi].id] =
+              summaryExtraRows(parseXml(facBuf), facs[fi], shared);
+        }
+      }
+      var summaryTitle = (group === "本館" || group === "別館")
+        ? group + "施設の施設予約抽選　抽選結果"
+        : group + "の施設予約抽選　抽選結果";
+      summaryModel = buildSummaryModel(group, facs, extraRowsByFac,
+        summaryTitle, dateStyles);
+      summaryStyleBuilder = createSummaryStyleBuilder(stylesDoc);
+    }
+  }
   // マクロ保持の判定: xl/vbaProject.bin があるか、元の拡張子が .xlsm なら
   // マクロ付きとして .xlsm で出す（拡張子が .xlsx でもマクロが入っていれば
   // マクロが使えるよう .xlsm にする）。それ以外は .xlsx。
@@ -2891,8 +3638,11 @@ async function buildWriteBackBlob(group){
       data = serializeXml(doc);
     }else if(sheet && /^集約/.test(sheet.name)){
       var sdoc = parseXml(buf);
-      writeSummarySheet(sdoc, facs, shared, dateStyles);
+      if(summaryModel) rebuildSummarySheet(sdoc, summaryModel, summaryStyleBuilder);
+      else writeSummarySheet(sdoc, facs, shared, dateStyles);
       data = serializeXml(sdoc);
+    }else if(name === "xl/styles.xml" && summaryModel){
+      data = serializeXml(stylesDoc);
     }else if(name === "[Content_Types].xml"){
       var cdoc = parseXml(buf);
       var cns = cdoc.documentElement.namespaceURI;
@@ -2929,6 +3679,8 @@ async function buildWriteBackBlob(group){
         wb.documentElement.insertBefore(calcPr, beforeEl);
       }
       calcPr.setAttribute("fullCalcOnLoad", "1"); // 集約シートの数式を開いた時に再計算
+      if(summaryModel)
+        setSummaryPrintAreas(wb, summarySheets, summaryModel.maxRow);
       data = serializeXml(wb);
     }else if(name === "xl/_rels/workbook.xml.rels"){
       var rdoc = parseXml(buf);
@@ -2960,7 +3712,9 @@ async function buildWriteBackBlob(group){
       ? "application/vnd.ms-excel.sheet.macroEnabled.12"
       : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
     ext: outExt,
-    hasMacro: hasMacro
+    hasMacro: hasMacro,
+    summaryDone: !!summaryModel,
+    summaryWarning: summaryWarning
   };
 }
 function pickOriginalFile(){
@@ -3024,31 +3778,37 @@ async function exportWriteBack(){
     toast("元のExcelから読み込んだ施設がありません。先にExcelを読み込んでください");
     return;
   }
+  var includeSummary = $("chkSummaryFormat").checked;
   var ok = await modal({
     title: "元のExcelに結果を入れて出力しますか？",
     msg: "読み込んだ元のExcel（" + groups.join("・") + "）の書式・シート構成のまま、" +
       "各施設シートに順位決め数値・抽選結果・確定日（キャンセルは「キャンセル」）・区分・同時利用を書き戻します。\n" +
       "元のExcelが.xlsm（マクロ付き）の場合はマクロを残して.xlsmで、.xlsxの場合は.xlsxで出力します。" +
-      "集約シートは、数式なら開いた時に再計算され、値のセルは結果で更新されます。",
+      (includeSummary
+        ? "集約シートは中身を作り直し、各施設の結果を転記して団体名列を隠し、市提出・HP公開用に整形します。"
+        : "集約シートは従来どおり値だけ更新し、転記・整形はしません。"),
     okLabel: "出力する"
   });
   if(!ok) return;
-  var done = [];
+  var done = [], warnings = [];
   for(var i = 0; i < groups.length; i++){
     var g = groups[i];
     if(!await ensureOriginal(g)) continue;
     try{
-      var out = await buildWriteBackBlob(g);
+      var out = await buildWriteBackBlob(g, includeSummary);
       var base = originalFiles[g].name.replace(/\.(xlsm|xlsx)$/i, "");
       download(out.blob, base + "_抽選結果." + out.ext);
-      done.push(g + "（." + out.ext + (out.hasMacro ? "・マクロ付き" : "") + "）");
+      done.push(g + "（." + out.ext + (out.hasMacro ? "・マクロ付き" : "") +
+        (out.summaryDone ? "・集約転記済" : "") + "）");
+      if(out.summaryWarning) warnings.push(g + "：" + out.summaryWarning);
       await new Promise(function(r){ setTimeout(r, 700); });
     }catch(e){
       toast(g + "の書き戻しに失敗しました（" + e.message + "）");
     }
   }
   if(done.length)
-    toast(done.join("・") + "の元のExcelに結果を入れて出力しました");
+    toast(done.join("・") + "の元のExcelに結果を入れて出力しました" +
+      (warnings.length ? "／" + warnings.join("／") : ""));
 }
 
 /* ============================================================
