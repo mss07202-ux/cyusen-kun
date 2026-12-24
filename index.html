@@ -128,22 +128,23 @@ tbody tr:hover{background:var(--panel2)}
 tr.dup{background:var(--bad-bg)!important}
 tr.rank1 td{background:var(--gold-bg)}
 tr.cancelled td{color:var(--sub)}
-tr.cancelled td.name input{color:var(--sub)}
-tr.cancelled-row td{color:var(--sub)}
+tr.cancelled td.name textarea{color:var(--sub)}
 tr.dup td{background:var(--bad-bg)}
-td.rank{text-align:center;width:3.6rem}
+td.rank{text-align:center;width:2.8rem}
 .rank-num{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;
   border-radius:999px;font-weight:800;font-size:1.05rem;background:var(--panel2);border:1px solid var(--line);padding:0 .4rem}
 tr.rank1 .rank-num{background:var(--gold);border-color:var(--gold);color:#fff}
-td.no{width:4.2rem;text-align:center;color:var(--sub);font-weight:600}
-td.rand{font-variant-numeric:tabular-nums;color:var(--sub);font-size:.9rem;white-space:nowrap;width:7.5rem}
+td.no{width:3.6rem;text-align:center;color:var(--sub);font-weight:600}
+td.rand{font-variant-numeric:tabular-nums;color:var(--sub);font-size:.85rem;white-space:nowrap;width:5.6rem}
 td input[type=text],td textarea{width:100%;border:1px solid transparent;background:transparent;border-radius:.4rem;
   padding:.38rem .45rem;min-height:2.25rem}
 td textarea{resize:vertical;min-height:2.25rem;line-height:1.4}
 td input[type=text]:hover,td textarea:hover{border-color:var(--line);background:var(--input-bg)}
 td input[type=text]:focus,td textarea:focus{border-color:var(--accent);background:var(--input-bg);outline:none}
-td.name input{font-weight:600;min-width:9rem}
-td.date{min-width:11rem}
+td.name textarea{font-weight:600;min-width:7.5rem;line-height:1.4;overflow-y:hidden;word-break:break-all}
+td.date{min-width:13rem}
+td.date textarea,td.gcol textarea,td.hcol textarea{line-height:1.4;overflow-y:hidden}
+td.simul textarea{text-align:left}
 td.date .quick{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.15rem}
 td.date .quick button{font-size:.72rem;min-height:1.7rem;padding:.1rem .55rem;border-radius:999px;
   border:1px solid var(--line);background:var(--panel2);color:var(--sub)}
@@ -151,45 +152,97 @@ td.date .quick button:hover{color:var(--bad);border-color:var(--bad)}
 td.date .quick button.cancel-toggle{color:var(--bad);border-color:var(--bad);font-weight:700}
 td.date .quick button.cancel-toggle.restore{color:var(--ok);border-color:var(--ok)}
 td.date .quick button:disabled{color:var(--sub);border-color:var(--line);font-weight:400}
-td.gcol,td.hcol{min-width:7.5rem}
-td.del{width:2.6rem;text-align:center}
-.del-btn{border:none;background:transparent;color:var(--sub);font-size:1.05rem;border-radius:.4rem;min-width:2.25rem}
-.del-btn:hover{color:var(--bad);background:var(--bad-bg)}
+/* 確定日・区分は初日／最終日の2か所入力。西暦で入れて和暦で確認する */
+.date-part,.kubun-part{display:flex;align-items:center;gap:.3rem;margin-bottom:.28rem}
+.date-part .part-label{flex:0 0 3.1em;font-size:.74rem;font-weight:700;color:#555;white-space:nowrap}
+.kubun-part{flex-direction:column;align-items:stretch;gap:.08rem}
+.kubun-part .part-label{font-size:.74rem;font-weight:700;color:#555;white-space:nowrap}
+.date-part input[type=text],.kubun-part input[type=text]{flex:1;min-width:0;border:1px solid #c9c9c9;
+  background:#fff;border-radius:2px;padding:.32rem .4rem;min-height:2.15rem;font-weight:700;text-align:center}
+.kubun-part input[type=text]{text-align:left}
+.date-part input[type=text]:focus,.kubun-part input[type=text]:focus{border-color:var(--accent);outline:none}
+.date-part input[type=text]:disabled{background:#f2f2f2;color:#888}
+.cal-btn{flex:0 0 2.15rem;width:2.15rem;min-height:2.15rem;padding:0;border:1px solid #c9c9c9;
+  background:#f4f4f4;border-radius:2px;font-size:.95rem;line-height:1}
+.cal-btn:hover:not(:disabled){border-color:var(--accent)}
+.cal-btn:disabled{opacity:.45;cursor:not-allowed}
+.date-picker-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.date-preview{font-weight:700;text-align:center;line-height:1.35;overflow-wrap:anywhere;margin:.1rem 0 .25rem}
+.date-preview.status{color:var(--bad);font-size:1.02rem}
+td.gallery-end{text-align:center;font-weight:700;vertical-align:middle}
+td.simul textarea{min-height:5.6rem}
+td.gcol,td.hcol{min-width:10rem}
+td.kubun{min-width:9rem}
+td.simul{min-width:13.5rem}
 .lost{color:var(--bad);font-weight:700}
-td.wishbtn{width:7rem;text-align:center}
-.wish-toggle{border:1px solid var(--line);background:var(--panel2);border-radius:.5rem;
-  padding:.35rem .6rem;font-weight:600;font-size:.85rem;white-space:nowrap}
-.wish-toggle.has{border-color:var(--accent);color:var(--accent)}
-tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
-.wish-grid{display:flex;flex-wrap:wrap;gap:.6rem}
-.wish-item{display:flex;align-items:center;gap:.35rem;flex:1 1 17rem;min-width:0}
-.wish-item label{font-size:.8rem;font-weight:700;color:var(--sub);white-space:nowrap}
-.wish-item input{flex:1;min-width:0;border:1px solid var(--line);background:var(--input-bg);
-  border-radius:.45rem;padding:.42rem .5rem;min-height:2.35rem}
-.wish-item button{font-size:.78rem;min-height:2.1rem;padding:.2rem .55rem;border-radius:.45rem;
-  border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;white-space:nowrap}
-.wish-note{font-size:.8rem;color:var(--sub);margin-top:.45rem}
 .table-foot{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .table-foot .hint{font-size:.83rem;color:var(--sub)}
 
+/* ---------- Excelシート風表示（施設の表） ----------
+   元Excelのシートの見た目に寄せる: 白地に黒文字、黒い罫線、
+   見出し「■施設名　令和○年(○年)○月分」、列構成と列幅の比率。
+   抽選・印刷などの操作ボタンは表の上部に今のまま置く。 */
+.xl-sheet{background:#fff;color:#000;border:1px solid #b9c2cc;border-radius:.35rem;
+  box-shadow:0 1px 4px rgba(20,40,60,.12);padding:1rem 1.1rem 1.1rem;margin-top:.2rem}
+.xl-sheet-heading{font-size:1.08rem;font-weight:700;color:#000;margin:0 0 .55rem 2.4%;
+  overflow-wrap:anywhere}
+.xl-sheet .tbl-wrap.many{border-color:#c9c9c9;border-radius:0}
+table.xl-screen{table-layout:fixed;background:#fff;color:#000}
+table.xl-screen th,table.xl-screen td{border:1px solid #000;padding:.32rem .4rem;
+  vertical-align:middle;background:#fff;color:#000}
+table.xl-screen thead th{background:#fff;color:#000;text-align:center;font-size:.82rem;padding:.32rem .05rem;
+  font-weight:700;border-bottom:1px solid #000;white-space:nowrap;overflow:hidden}
+table.xl-screen tbody tr:hover{background:#fff}
+table.xl-screen tr.rank1 td{background:#fff6d6}
+table.xl-screen tr.dup td{background:#fdecea}
+table.xl-screen tr.cancelled td{color:#666;background:#fff}
+table.xl-screen th.xl-spacer,table.xl-screen td.xl-spacer{border:none;background:#fff;padding:0}
+table.xl-screen td.no{width:auto;text-align:center;font-size:1.12rem;font-weight:700;color:#000}
+table.xl-screen td.name textarea{min-width:0;font-weight:700;color:#000;font-size:1.02rem}
+table.xl-screen tr.cancelled td.name textarea{color:#666}
+table.xl-screen td.rand{width:auto;color:#d40000;text-align:center;font-size:.92rem}
+table.xl-screen td.result{text-align:center;font-weight:700;font-size:1.12rem;color:#000}
+table.xl-screen tr.cancelled td.result{color:#666;font-size:.95rem}
+/* 「重複なし」は抽選結果列を申込者全行分つなげたセル（元Excelの結合セル）。
+   列が細いので文字は折り返して中央に表示する */
+table.xl-screen td.result.none-merged{color:#000;font-size:1.02rem;vertical-align:middle}
+table.xl-screen td.date,table.xl-screen td.gcol,table.xl-screen td.hcol,
+table.xl-screen td.kubun,table.xl-screen td.simul{min-width:0}
+.xl-sheet td input[type=text],.xl-sheet td textarea{color:#000;border-radius:2px;padding:.3rem .35rem}
+.xl-sheet td input[type=text]:hover,.xl-sheet td textarea:hover{border-color:#999;background:#fff}
+.xl-sheet td input[type=text]:focus,.xl-sheet td textarea:focus{border-color:var(--accent);background:#fff}
+.xl-sheet td input::placeholder,.xl-sheet td textarea::placeholder{color:#767676;font-weight:400;font-size:.82rem}
+table.xl-screen td.date textarea,table.xl-screen td.gcol textarea,
+table.xl-screen td.hcol textarea{text-align:center;font-weight:700}
+table.xl-screen td.simul textarea{text-align:left;font-weight:600}
+table.xl-screen td.date textarea.lost{color:var(--bad)}
+.xl-sheet td.date .quick{gap:.18rem}
+.xl-sheet td.date .quick button{background:#f4f4f4;color:#444;border-color:#c9c9c9;font-size:.68rem;padding:.08rem .3rem;min-height:1.55rem}
+.xl-sheet td.date .quick button.cancel-toggle{background:#fff;color:var(--bad);border-color:var(--bad)}
+.xl-sheet td.date .quick button.cancel-toggle.restore{color:var(--ok);border-color:var(--ok)}
 @media (max-width:700px){
   .tbl-wrap{overflow-x:visible}
   table.resp thead{display:none}
-  table.resp tr{display:grid;grid-template-columns:auto 1fr auto;gap:.15rem .6rem;
+  table.resp col{display:none}
+  table.xl-screen{table-layout:auto}
+  table.resp tr{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%;gap:.15rem .6rem;
     border:1px solid var(--line);border-radius:.7rem;padding:.6rem .7rem;margin-bottom:.6rem;background:var(--panel)}
   table.resp td{border:none;padding:.15rem 0}
-  table.resp td.rank{grid-row:1;grid-column:1;width:auto}
+  .xl-sheet{padding:.8rem .6rem}
+  .xl-sheet-heading{margin-left:0}
+  table.resp tr{background:#fff;color:#000;border-color:#999}
+  table.resp td{background:#fff}
+  table.resp td.xl-spacer{display:none}
+  table.resp td.no{grid-row:1;grid-column:1;width:auto;text-align:center;font-size:1.05rem}
   table.resp td.name{grid-row:1;grid-column:2}
-  table.resp td.del{grid-row:1;grid-column:3;width:auto}
-  table.resp td.no{grid-row:2;grid-column:1;width:auto;text-align:left;font-size:.8rem}
-  table.resp td.rand{grid-row:2;grid-column:2;width:auto;font-size:.8rem}
+  table.resp td.rand{grid-row:2;grid-column:1;width:auto;text-align:left;font-size:.85rem}
+  table.resp td.result{grid-row:2;grid-column:2;width:auto;text-align:left;font-size:1rem}
   table.resp td.date{grid-row:3;grid-column:1/-1;min-width:0}
   table.resp td.gcol{grid-row:4;grid-column:1/-1;min-width:0}
+  table.resp td.gallery-end{grid-row:4;grid-column:1/-1;min-width:0;text-align:left}
   table.resp td.hcol{grid-row:5;grid-column:1/-1;min-width:0}
-  table.resp td.wishbtn{grid-row:2;grid-column:3;width:auto;text-align:right}
-  table.resp tr.wish-row{display:block;padding:.6rem .7rem}
   table.resp td[data-label]::before{content:attr(data-label);display:block;font-size:.72rem;color:var(--sub);font-weight:700}
-  table.resp td.name::before,table.resp td.rank::before,table.resp td.del::before{display:none}
+  table.resp td.name::before,table.resp td.no::before{display:none}
   td input[type=text],td textarea{border-color:var(--line);background:var(--input-bg)}
 }
 
@@ -212,34 +265,6 @@ tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
   border:4px dashed var(--accent);display:none;align-items:center;justify-content:center;
   font-size:1.5rem;font-weight:800;color:var(--navy);pointer-events:none}
 .drag-overlay.show{display:flex}
-
-/* ---------- summary ---------- */
-.summary h2{font-size:1.15rem;color:var(--ink);margin:.1rem 0 .2rem}
-.sum-group{margin-bottom:2rem}
-.sum-title{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
-  border-bottom:2px solid var(--ink);padding-bottom:.3rem;margin-bottom:1rem}
-.sum-date{font-weight:700;white-space:nowrap}
-.sum-fac{margin-bottom:1.4rem}
-.sum-fac h3{font-size:1.02rem;margin:0 0 .35rem;color:var(--ink)}
-.sum-table{font-weight:700}
-.sum-table th,.sum-table td{border:1px solid var(--sub);padding:.38rem .55rem}
-.sum-table thead th{background:var(--panel2);color:var(--ink);text-align:center;font-size:.95rem}
-.sum-table .c-no{text-align:center;width:5.5rem;font-size:1.05rem}
-.sum-table .c-name{font-size:1.02rem}
-.sum-table .c-date{text-align:center;white-space:nowrap}
-.sum-table .c-mid{text-align:center}
-.sum-table .c-result{text-align:center;width:6rem}
-.sum-table input,.sum-table textarea{width:100%;border:1px solid transparent;background:transparent;
-  font:inherit;font-weight:700;border-radius:.35rem;padding:.3rem .4rem;min-height:2.2rem;text-align:inherit}
-.sum-table textarea{resize:vertical;line-height:1.4}
-.sum-table input:hover,.sum-table textarea:hover{border-color:var(--line);background:var(--input-bg)}
-.sum-table input:focus,.sum-table textarea:focus{border-color:var(--accent);background:var(--input-bg);outline:none}
-.sum-heading-input{font:inherit;font-weight:800;color:inherit;border:1px solid transparent;background:transparent;
-  border-radius:.35rem;padding:.25rem .4rem;min-height:2.2rem;width:min(34rem,80%)}
-.sum-heading-input:hover{border-color:var(--line);background:var(--input-bg)}
-.sum-heading-input:focus{border-color:var(--accent);background:var(--input-bg);outline:none}
-.sum-table input.sum-adjusted,.sum-table textarea.sum-adjusted,.sum-heading-input.sum-adjusted{background:var(--warn-bg)}
-.sum-none{color:var(--sub);font-size:.92rem}
 
 /* ---------- modal / toast ---------- */
 .modal-back{position:fixed;inset:0;z-index:70;background:rgba(10,20,32,.5);display:none;
@@ -265,30 +290,24 @@ tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
   .print-only{display:block;color:#444;font-size:9.5pt;margin-bottom:.6rem}
   .layout{display:block;max-width:none;padding:0}
   .panel{border:none;box-shadow:none;padding:0;border-radius:0}
-  .fac-heading,.summary h2,.sum-fac h3{color:#000}
+  .fac-heading{color:#000}
   th,td{border-bottom:1px solid #999}
   thead th{background:#eee;color:#000}
-  td input[type=text],td textarea,.sum-table input,.sum-table textarea,.sum-heading-input{
+  td input[type=text],td textarea{
     border:none!important;background:transparent!important;padding:.1rem}
   td.date .quick{display:none}
-  td.del{display:none}
   /* 行数が多い場合は複数ページに自然に分け、見出し行を各ページに繰り返す */
   .tbl-wrap{overflow:visible!important;max-height:none!important;border:none!important}
   thead{display:table-header-group}
   tr{break-inside:avoid;page-break-inside:avoid}
-  .sum-fac{break-inside:auto;page-break-inside:auto}
-  .sum-fac h3,.fac-heading{break-after:avoid;page-break-after:avoid}
-  .sum-group{page-break-before:always}
-  .sum-group:first-of-type{page-break-before:auto}
-  body[data-print-scope] .sum-group{page-break-before:auto}
-  body[data-print-scope="本館"] .sum-group:not([data-group="本館"]),
-  body[data-print-scope="別館"] .sum-group:not([data-group="別館"]){display:none!important}
-  .sum-title{border-bottom:2px solid #000}
-  .sum-table th,.sum-table td{border:1px solid #000}
-  .sum-table thead th{background:#fff;color:#000}
   tr.rank1 td{background:#fff3cd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr.dup td{background:#fdecea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  tr.cancelled td,tr.cancelled-row td{color:#555}
+  tr.cancelled td{color:#555}
+}
+@media print{
+  .xl-sheet{border:none;box-shadow:none;padding:0}
+  table.xl-screen th,table.xl-screen td{border:1px solid #000;background:#fff;color:#000}
+  table.xl-screen th.xl-spacer,table.xl-screen td.xl-spacer{border:none}
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -297,15 +316,12 @@ tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
 
 <header class="toolbar no-print">
   <button class="btn primary" id="btnImport" type="button">Excelを読み込む</button>
-  <button class="btn" id="btnSummary" type="button">集約表示</button>
-  <button class="btn" id="btnPrint" type="button">🖨 集約を印刷</button>
   <span class="spacer"></span>
-  <button class="btn small" id="btnExportSummaryXlsx" type="button">集約Excel（本館・別館）</button>
-  <button class="btn small" id="btnExportXlsx" type="button">Excel書き出し（全シート）</button>
-  <button class="btn small" id="btnExportCsv" type="button">CSV書き出し</button>
+  <button class="btn small" id="btnWriteBack" type="button" title="読み込んだ元のExcelの書式・シート構成のまま結果を書き戻します。.xlsm（マクロ付き）はマクロを残して.xlsmで、.xlsxは.xlsxで出力します">元のExcelに結果を入れて出力</button>
   <button class="btn small danger" id="btnClear" type="button">全消去</button>
   <span class="saved-note" id="savedNote"></span>
   <input type="file" id="fileExcel" accept=".xlsm,.xlsx" multiple hidden>
+  <input type="file" id="fileOriginal" accept=".xlsm,.xlsx" hidden>
 </header>
 
 <div class="drag-overlay" id="dragOverlay">Excelファイルをドロップして読み込む</div>
@@ -325,12 +341,6 @@ tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<datalist id="kubunList">
-  <option value="全日"></option><option value="午前"></option><option value="午後"></option>
-  <option value="夜間"></option><option value="午前・午後"></option><option value="午後・夜間"></option>
-  <option value="午前・夜間"></option>
-</datalist>
-
 <script>
 "use strict";
 /* ============================================================
@@ -340,9 +350,11 @@ tr.wish-row td{background:var(--panel2);padding:.7rem .8rem}
    ============================================================ */
 var LS_KEY = "facility-lottery-v1";
 var EXCLUDE_SHEETS = ["目次","リスト","集約","抽選手順","計算式","日付更新用シート"];
-var state = { facilities: [], activeId: null, view: "facility", sortMode: "rank" };
+var state = { facilities: [], activeId: null, sortMode: "rank" };
 var uidSeq = 1;
-var expandedWishes = {};
+/* 読み込んだ元のExcel（本館用・別館用）を保持し、結果を書き戻して出力する。
+   ファイル自体はブラウザのメモリ内だけに置く（再読み込み後は出力時に再選択してもらう）。 */
+var originalFiles = {};
 function uid(){ return "id" + (uidSeq++) + "_" + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -363,6 +375,7 @@ function modal(opts){
     if(opts.input){ input.hidden = false; input.value = opts.inputValue || ""; input.placeholder = opts.placeholder || ""; }
     else input.hidden = true;
     $("modalOk").textContent = opts.okLabel || "OK";
+    $("modalCancel").textContent = opts.cancelLabel || "キャンセル";
     $("modalCancel").hidden = !!opts.noCancel;
     $("modalBack").classList.add("show");
     if(opts.input) setTimeout(function(){ input.focus(); input.select(); }, 30);
@@ -393,16 +406,31 @@ function stripDrawCounts(s){
     s.facilities.forEach(function(f){ delete f.drawCount; });
   return s;
 }
+function stripSummaryAdjustments(s){
+  // 集約表示の微調整は廃止。残っていれば取り除き、元のExcelの集約シートへは
+  // 施設側の現在の内容そのままを書き戻す
+  if(s && Array.isArray(s.facilities))
+    s.facilities.forEach(function(f){
+      delete f.sumHeading;
+      (f.applicants || []).forEach(function(a){ delete a.sum; delete a.resultOverride; });
+    });
+  return s;
+}
 function loadSaved(){
   try{
     var raw = localStorage.getItem(LS_KEY);
     if(!raw) return;
-    var s = stripDrawCounts(JSON.parse(raw));
+    var s = stripSummaryAdjustments(stripDrawCounts(JSON.parse(raw)));
     if(s && Array.isArray(s.facilities)){
       state = s;
       if(!state.sortMode) state.sortMode = "rank";
-      if(!state.view) state.view = "facility";
-      state.facilities.forEach(normalizeCancelled);
+      delete state.view; // 集約表示は廃止。施設ごとの画面だけ
+      state.facilities.forEach(function(f){
+        // 旧データの抽選なし施設は、これまで通り「重複なし」表示のままにする
+        if(f.status === "none" && f.noneLabel === undefined) f.noneLabel = true;
+        (f.applicants || []).forEach(function(a){ initApplicantDates(f, a); });
+        normalizeCancelled(f);
+      });
     }
   }catch(e){ /* 破損時は空で開始 */ }
 }
@@ -497,6 +525,207 @@ function excelDateToText(serial){
   return d.getUTCFullYear() + "/" + (d.getUTCMonth()+1) + "/" + d.getUTCDate() + "（" + youbi + "）";
 }
 
+/* ============================================================
+   確定日・区分（初日／最終日の2か所入力）
+   元Excelの確定日は「令和9年5月12日(水)～13日(木)」や
+   「令和9年5月2日(日)夜間～3日(月祝)」のように区分が混ざる
+   書き方もある。初日・最終日の日付だけを拾って2か所に表示し、
+   元の文字列は書き換えるまでそのまま保持する。書き換えた場合
+   だけ「令和○年○月○日(●)～△日(▲)」の形で出力する。
+   美術ギャラリーはF列=初日（日付値）、G列=IF(F="","",F+6)の
+   数式で「～△日(▲)」表示。G列の数式には一切触らない。
+   ============================================================ */
+var DATE_STATUS_RE = /^(キャンセル|辞退|落選|取消|取り消し|取下げ|取り下げ)$/;
+function normalizeDigits(s){
+  return String(s == null ? "" : s).replace(/[０-９]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+  });
+}
+function isoDate(y, m, d){
+  y = Number(y); m = Number(m); d = Number(d);
+  if(!y || m < 1 || m > 12 || d < 1 || d > 31) return "";
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d)
+    return "";
+  return y + "-" + pad(m) + "-" + pad(d);
+}
+function isoParts(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+}
+function addDaysIso(iso, days){
+  var p = isoParts(iso);
+  if(!p) return "";
+  var dt = new Date(Date.UTC(p.y, p.m - 1, p.d + days));
+  return isoDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+}
+function isoToWestern(iso){
+  var p = isoParts(iso);
+  return p ? p.y + "/" + pad(p.m) + "/" + pad(p.d) : "";
+}
+function eraYearToWestern(era, yearText){
+  var n = yearText === "元" ? 1 : Number(yearText);
+  if(!n) return 0;
+  return (era === "令和" ? 2018 : 1988) + n;
+}
+/* 直接入力（西暦 2027/5/2・2027-5-2・20270502、和暦も可）をISO日付に */
+function parseDateInput(text){
+  var t = normalizeDigits(text).replace(/[\s　]/g, "");
+  if(!t) return "";
+  var m = /^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(t) ||
+          /^(\d{4})(\d{2})(\d{2})$/.exec(t) ||
+          /^(\d{4})年(\d{1,2})月(\d{1,2})日$/.exec(t);
+  if(m) return isoDate(m[1], m[2], m[3]);
+  m = /^(令和|平成)(元|\d+)年(\d{1,2})月(\d{1,2})日$/.exec(t);
+  if(m) return isoDate(eraYearToWestern(m[1], m[2]), m[3], m[4]);
+  m = /^([RH])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/i.exec(t);
+  if(m) return isoDate(eraYearToWestern(m[1].toUpperCase() === "R" ? "令和" : "平成", m[2]), m[3], m[4]);
+  return "";
+}
+/* 和暦表示（Excel書式 [$-ja-JP]ggge"年"m"月"d"日"(aaa) と同じ形） */
+function formatWarekiIso(iso){
+  var p = isoParts(iso);
+  if(!p) return "";
+  var wd = "日月火水木金土"[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()];
+  var era, eraYear;
+  if(iso >= "2019-05-01"){ era = "令和"; eraYear = p.y - 2018; }
+  else if(iso >= "1989-01-08"){ era = "平成"; eraYear = p.y - 1988; }
+  else return p.y + "年" + p.m + "月" + p.d + "日(" + wd + ")";
+  return era + (eraYear === 1 ? "元" : eraYear) + "年" + p.m + "月" + p.d + "日(" + wd + ")";
+}
+function formatDateRange(startIso, endIso){
+  if(!startIso) return "";
+  var head = formatWarekiIso(startIso);
+  if(!endIso || endIso === startIso) return head;
+  var s = isoParts(startIso), e = isoParts(endIso);
+  var wd = "日月火水木金土"[new Date(Date.UTC(e.y, e.m - 1, e.d)).getUTCDay()];
+  if(s.y === e.y && s.m === e.m) return head + "～" + e.d + "日(" + wd + ")";
+  if(s.y === e.y) return head + "～" + e.m + "月" + e.d + "日(" + wd + ")";
+  return head + "～" + formatWarekiIso(endIso);
+}
+function formatGalleryEnd(startIso){
+  var end = addDaysIso(startIso, 6);
+  var e = isoParts(end);
+  if(!e) return "";
+  var wd = "日月火水木金土"[new Date(Date.UTC(e.y, e.m - 1, e.d)).getUTCDay()];
+  return "～" + e.d + "日(" + wd + ")";
+}
+/* 元の確定日文字列から初日・最終日を拾う（区分や「祝」が混ざっていてもよい） */
+function parseDateRangeText(text, gallery){
+  var t = normalizeDigits(text).replace(/[\s　]/g, "");
+  if(!t || DATE_STATUS_RE.test(t)) return { start: "", end: "" };
+  var kubunSuffix = "(?:午前・午後|午後・夜間|午前|午後|夜間|全日)?";
+  var wdSuffix = "(?:\\([^)]{1,3}\\)|（[^）]{1,3}）)?";
+  function endFrom(rest, startIso){
+    var s = isoParts(startIso);
+    var m = /^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(rest);
+    if(m) return isoDate(m[1], m[2], m[3]);
+    m = /^(令和|平成)(元|\d+)年(\d{1,2})月(\d{1,2})日/.exec(rest);
+    if(m) return isoDate(eraYearToWestern(m[1], m[2]), m[3], m[4]);
+    m = /^(\d{1,2})月(\d{1,2})日/.exec(rest);
+    if(m){
+      var y = s.y;
+      var cand = isoDate(y, m[1], m[2]);
+      if(cand && cand < startIso) cand = isoDate(y + 1, m[1], m[2]); // 年またぎ
+      return cand;
+    }
+    m = /^(\d{1,2})日/.exec(rest);
+    if(m){
+      var cand2 = isoDate(s.y, s.m, m[1]);
+      if(cand2 && cand2 < startIso){ // 月またぎ（例：5月31日～1日）
+        var nm = s.m === 12 ? { y: s.y + 1, m: 1 } : { y: s.y, m: s.m + 1 };
+        cand2 = isoDate(nm.y, nm.m, m[1]);
+      }
+      return cand2;
+    }
+    return "";
+  }
+  var start = "", rest = "";
+  var m = new RegExp("^(\\d{4})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{1,2})" +
+    wdSuffix + kubunSuffix + "[～〜~](.+)$").exec(t);
+  if(m){ start = isoDate(m[1], m[2], m[3]); rest = m[4]; }
+  if(!start){
+    m = new RegExp("^(令和|平成)(元|\\d+)年(\\d{1,2})月(\\d{1,2})日" +
+      wdSuffix + kubunSuffix + "[～〜~](.+)$").exec(t);
+    if(m){ start = isoDate(eraYearToWestern(m[1], m[2]), m[3], m[4]); rest = m[5]; }
+  }
+  if(start && rest){
+    var end = endFrom(rest, start);
+    return { start: start, end: gallery ? addDaysIso(start, 6) : end };
+  }
+  var single = parseDateInput(t.replace(new RegExp(wdSuffix + kubunSuffix + "$"), ""));
+  if(single) return { start: single, end: gallery ? addDaysIso(single, 6) : "" };
+  return { start: "", end: "" };
+}
+/* 区分「午後・夜間～全日」を初日／最終日に分ける */
+function parseKubunText(text){
+  var t = String(text == null ? "" : text).trim();
+  var m = /^([^～〜~]+)[～〜~](.+)$/.exec(t);
+  if(m) return { start: m[1].trim(), end: m[2].trim() };
+  return { start: t, end: "" };
+}
+function joinKubun(start, end){
+  start = String(start || "").trim(); end = String(end || "").trim();
+  if(!start) return end;
+  if(!end || end === start) return start;
+  return start + "～" + end;
+}
+function isGalleryFac(fac){
+  return !!fac && !fac.gLabel && fac.hLabel === "施設名";
+}
+function kubunField(fac){
+  if(fac.gLabel === "区分") return "g";
+  if(fac.hLabel === "区分") return "h";
+  return null;
+}
+function effectiveKubun(fac, a){
+  var field = kubunField(fac);
+  if(!field) return "";
+  return a.kubunEdited ? joinKubun(a.kubunStart, a.kubunEnd) : String(a[field] || "");
+}
+function dateStatusText(a){
+  var t = String(a.date || "").trim();
+  return DATE_STATUS_RE.test(t) ? t : "";
+}
+/* 読み込んだ申込者に初日・最終日／初日区分・最終日区分を持たせる。
+   元の文字列（dateOriginal・区分の元の値）は書き換えるまで保持する。 */
+function initApplicantDates(fac, a){
+  var gallery = isGalleryFac(fac);
+  if(a.dateStart === undefined || a.dateEnd === undefined){
+    var parsed = parseDateRangeText(a.dateOriginal || a.date, gallery);
+    a.dateStart = parsed.start; a.dateEnd = parsed.end;
+  }
+  if(gallery && a.dateStart) a.dateEnd = addDaysIso(a.dateStart, 6);
+  if(a.dateOriginal === undefined)
+    a.dateOriginal = dateStatusText(a) ? "" : String(a.date || "");
+  if(a.dateEdited === undefined) a.dateEdited = false;
+  var field = kubunField(fac);
+  if(a.kubunStart === undefined || a.kubunEnd === undefined){
+    var kp = field ? parseKubunText(a[field]) : { start: "", end: "" };
+    a.kubunStart = kp.start; a.kubunEnd = kp.end;
+  }
+  if(a.kubunEdited === undefined) a.kubunEdited = false;
+}
+function datePreviewText(fac, a){
+  if(isCancelled(a)) return "キャンセル";
+  var status = dateStatusText(a);
+  if(status) return status;
+  if(isGalleryFac(fac)){
+    if(a.dateStart) return formatWarekiIso(a.dateStart);
+    return String(a.dateOriginal || a.date || "");
+  }
+  if(a.dateEdited) return formatDateRange(a.dateStart, a.dateEnd);
+  var original = String(a.dateOriginal || a.date || "");
+  // 区分や「祝」が混ざる元の書き方は、書き換えるまでそのまま見せる
+  if(original && /午前|午後|夜間|全日|祝/.test(original)) return original;
+  if(a.dateStart) return formatDateRange(a.dateStart, a.dateEnd);
+  return original;
+}
+function galleryEndText(fac, a){
+  if(!isGalleryFac(fac) || isCancelled(a) || dateStatusText(a)) return "";
+  return a.dateStart ? formatGalleryEnd(a.dateStart) : "";
+}
+
 async function parseWorkbook(buf, fileName){
   var zip = readZip(buf);
   var wbBuf = await zip.extract("xl/workbook.xml");
@@ -521,7 +750,7 @@ async function parseWorkbook(buf, fileName){
     var sheetName = sh.getAttribute("name") || "";
     var isSummarySheet = /^集約/.test(sheetName);
     if(EXCLUDE_SHEETS.indexOf(sheetName) >= 0 && !isSummarySheet) continue;
-    var rid = sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id")
+    var rid = sh.getAttributeNS("https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!aoyVCpwoHdBvF1ErneHGOpus1Pf7c6A3ryJqeMVB-CJQd6xIzFHHRG43jjrAxMUS-cnMUV9WlY9EYOklctir7-ekmw$ ", "id")
            || sh.getAttribute("r:id");
     var target = rels[rid] || "";
     var path = target.replace(/^\//, "");
@@ -620,24 +849,31 @@ async function parseWorkbook(buf, fileName){
       // 「キャンセル」「辞退」等の表示がある行は抽選対象外（行は残す）
       var marker = cancelMarker({ name: String(name).trim(), resultText: resultText,
         date: dateText, g: gText, h: hText });
+      var dateOriginal = DATE_STATUS_RE.test(dateText) ? "" : dateText;
       if(marker){
         rand = null; rank = null;
         if(!CANCEL_RE.test(resultText)) resultText = marker;
+        dateText = "キャンセル"; // キャンセルの場合は確定日の所に「キャンセル」と入れる
       }
       applicants.push({
-        id: uid(),
+        id: uid(), srcRow: row,
         no: (noRaw != null && String(noRaw).trim() !== "") ? String(noRaw).trim() : String(applicants.length + 1),
         name: String(name).trim(),
         rand: rand, rank: rank, resultText: resultText, cancelled: !!marker,
-        date: dateText,
+        date: dateText, dateOriginal: dateOriginal, dateEdited: false,
         g: gText,
-        h: hText,
-        wishes: [8,9,10,11,12].map(function(c){ return String(cell(row,c) || "").trim(); })
+        h: hText
       });
     }
+    // 抽選結果列は RANK(順位決め数値) の数式。数式の計算結果が
+    // ファイルに残っていない場合は、順位決め数値の小さい順に順位を付ける
+    var withRand = applicants.filter(function(a){ return !a.cancelled && a.rand != null; });
+    if(withRand.length && withRand.some(function(a){ return a.rank == null; }))
+      withRand.slice().sort(function(a,b){ return a.rand - b.rand; })
+        .forEach(function(a, i){ if(a.rank == null) a.rank = i + 1; });
     renumberRanks({ applicants: applicants }); // キャンセルを除いて順位を詰める
     // 抽選なし判定: シート内に「重複なし」「抽選なし」の表示がある場合だけ抽選なし。
-    // 希望日などからの自動判定はしない（誤判定防止。手動ボタンで設定する）。
+    // 日程などからの自動判定はしない（誤判定防止。手動ボタンで設定する）。
     var status = "pending", noneReason = "", sheetMarker = "";
     Object.keys(grid).forEach(function(r){
       Object.keys(grid[r]).forEach(function(c){
@@ -649,12 +885,16 @@ async function parseWorkbook(buf, fileName){
       noneReason = "シートに「" + sheetMarker + "」と表示されているため";
     }else if(applicants.some(function(a){ return a.rank != null; })) status = "drawing";
     var fac = {
-      id: uid(), group: "", sheetName: sheetName, heading: heading,
+      id: uid(), group: "", sheetName: sheetName, heading: heading, srcPath: path,
       gLabel: gLabel, hLabel: hLabel,
-      status: status, noneReason: noneReason, confirmedAt: "", printed: false, printedAt: "",
+      status: status, noneReason: noneReason,
+      // 元のExcelに「重複なし」と表示がある施設は、その表示のままにする
+      noneLabel: status === "none",
+      confirmedAt: "", printed: false, printedAt: "",
       colWidths: colWidths, printScale: isNaN(printScale) ? 75 : printScale,
       applicants: applicants
     };
+    applicants.forEach(function(a){ initApplicantDates(fac, a); });
     facilities.push(fac);
   }
   // 集約シートに「重複なし」「抽選なし」と表示された施設も抽選なしにする
@@ -696,29 +936,52 @@ function facilityOverlap(a, b){
   }
   return false;
 }
+function normFree(s){ return String(s || "").replace(/[\s　]/g, ""); }
+function isSimpleKubun(s){
+  return /^(全日|午前|午後|夜間)(・(午前|午後|夜間))*$/.test(normFree(s));
+}
 function dupIds(fac){
+  // 確定日・区分・同時利用は連続利用などで自由に書けるため、
+  // 誤警告を避けて「確定日が完全一致」かつ区分／施設名も
+  // 完全一致（単純な区分同士だけは全日と午前などの重なりも見る）
+  // の場合だけ警告する。同時利用は対象外。
   var dups = {};
   var apps = fac.applicants;
   for(var i = 0; i < apps.length; i++){
     for(var j = i + 1; j < apps.length; j++){
       var a = apps[i], b = apps[j];
       if(isCancelled(a) || isCancelled(b)) continue;
-      var da = String(a.date || "").replace(/\s/g, ""), db = String(b.date || "").replace(/\s/g, "");
+      if(dateStatusText(a) || dateStatusText(b)) continue;
+      // 初日・最終日が拾えている場合は日付で比べる
+      // （元の書き方と書き換えた書き方が違っても同じ日程なら警告する）
+      var da = a.dateStart ? a.dateStart + "|" + (a.dateEnd || a.dateStart)
+        : normFree(datePreviewText(fac, a));
+      var db = b.dateStart ? b.dateStart + "|" + (b.dateEnd || b.dateStart)
+        : normFree(datePreviewText(fac, b));
       if(!da || da !== db) continue;
-      if(/^(落選|辞退|キャンセル|取消)$/.test(da)) continue;
-      // G/H のうち「区分」は時間帯、「施設名」は部屋、「同時利用」は対象外
+      if(DATE_STATUS_RE.test(da)) continue;
       var cols = [
-        { label: fac.gLabel, va: a.g, vb: b.g },
-        { label: fac.hLabel, va: a.h, vb: b.h }
+        { label: fac.gLabel, va: fac.gLabel === "区分" ? effectiveKubun(fac, a) : a.g,
+          vb: fac.gLabel === "区分" ? effectiveKubun(fac, b) : b.g },
+        { label: fac.hLabel, va: fac.hLabel === "区分" ? effectiveKubun(fac, a) : a.h,
+          vb: fac.hLabel === "区分" ? effectiveKubun(fac, b) : b.h }
       ];
       var conflict = true;
       cols.forEach(function(c){
         if(!conflict) return;
         if(c.label === "区分"){
-          var sa = kubunSet(c.va), sb = kubunSet(c.vb);
-          if(sa && sb && !sa.some(function(x){ return sb.indexOf(x) >= 0; })) conflict = false;
+          if(normFree(c.va) === normFree(c.vb)) return;
+          if(isSimpleKubun(c.va) && isSimpleKubun(c.vb)){
+            var sa = kubunSet(c.va), sb = kubunSet(c.vb);
+            if(sa && sb && sa.some(function(x){ return sb.indexOf(x) >= 0; })) return;
+          }
+          conflict = false;
         }else if(c.label === "施設名"){
-          if(!facilityOverlap(c.va, c.vb)) conflict = false;
+          if(normFree(c.va) === normFree(c.vb)) return;
+          // 「全室」と各室の重なりは、改行や注記のある自由入力では判定しない
+          if(!/[\n（(]/.test(String(c.va || "") + String(c.vb || "")) &&
+             facilityOverlap(c.va, c.vb)) return;
+          conflict = false;
         }
       });
       if(conflict){ dups[a.id] = true; dups[b.id] = true; }
@@ -730,7 +993,7 @@ function dupIds(fac){
 /* ============================================================
    抽選なし（重複なし）判定
    Excelに「重複なし」「抽選なし」と表示がある施設（施設シート内・集約シート）だけを
-   抽選なしとして読み取る。希望日などからの自動判定はしない
+   抽選なしとして読み取る。日程などからの自動判定はしない
    （日付表記で誤判定するおそれがあるため、抽選するかどうかは利用者が判断し、
    手動の「抽選なし（重複なし）にする」ボタンで設定する）。
    ============================================================ */
@@ -774,6 +1037,7 @@ function applySummaryNone(facilities, candidates){
     });
     if(best && !tied && best.status !== "none"){
       best.status = "none";
+      best.noneLabel = true; // 集約シートの「重複なし」表示をそのまま残す
       best.noneReason = "集約シートに「" + cand.marker + "」と表示されているため";
     }
   });
@@ -795,11 +1059,6 @@ function printedBadge(fac){
     : '<span class="badge unprinted">未印刷</span>';
 }
 function markUnprinted(fac){ fac.printed = false; fac.printedAt = ""; }
-function wishesOf(a){
-  if(!Array.isArray(a.wishes)) a.wishes = ["","","","",""];
-  while(a.wishes.length < 5) a.wishes.push("");
-  return a.wishes;
-}
 /* キャンセル団体: 行・受付番号・データは残し、抽選対象からだけ外す。
    順位はキャンセルを除いた団体だけで 1 から振る（受付番号は欠番になる）。 */
 var CANCEL_RE = /キャンセル|辞退|取消|取り消し|取下げ|取り下げ/;
@@ -829,6 +1088,8 @@ function normalizeCancelled(fac){
     if(!isCancelled(a)) return;
     a.cancelled = true; a.rand = null; a.rank = null;
     if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
+    if(!dateStatusText(a) && a.dateOriginal === undefined) a.dateOriginal = a.date;
+    a.date = "キャンセル";
   });
   renumberRanks(fac);
 }
@@ -836,15 +1097,16 @@ function setCancelled(fac, a, toCancel){
   if(toCancel){
     a.cancelled = true; a.rand = null; a.rank = null;
     if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
-    if(!String(a.date || "").trim()) a.date = a.resultText;
+    a.date = "キャンセル"; // 確定日の所に「キャンセル」と入れる（印刷・Excel出力も同じ）
     renumberRanks(fac); // 残りの団体だけで順位を振り直す
   }else{
     a.cancelled = false;
     if(CANCEL_RE.test(a.resultText || "")) a.resultText = "";
-    if(/^(キャンセル|辞退|取消|取り消し|取下げ|取り下げ)$/.test(String(a.date || "").trim())) a.date = "";
+    if(DATE_STATUS_RE.test(String(a.date || "").trim()))
+      // 戻したら元の確定日（書き換え済みなら書き換えた日程）を表示する
+      a.date = a.dateEdited ? formatDateRange(a.dateStart, a.dateEnd)
+        : String(a.dateOriginal || "");
   }
-  a.resultOverride = "";
-  if(a.sum) delete a.sum.resultOverride;
   markUnprinted(fac);
 }
 function groupRank(g){ return g === "本館" ? 0 : g === "別館" ? 1 : 2; }
@@ -874,59 +1136,40 @@ function sortedApps(fac){
   }
   return apps;
 }
+/* 「重複なし」を入れるかどうかは利用者が選ぶ（fac.noneLabel）。
+   入れる場合は、元Excelと同じく抽選結果列を申込者全行分つなげて
+   先頭のセルに「重複なし」と1つだけ表示する（キャンセル・辞退の行も
+   結合に含める。キャンセル表示は確定日列に残る）。
+   入れない場合は抽選結果は空欄（キャンセル行だけ「キャンセル」）。 */
+function noneLabelActive(fac){
+  return fac.status === "none" && fac.noneLabel !== false &&
+    eligibleApps(fac).length > 0;
+}
 function resultLabelRaw(fac, app, idxInNoOrder){
-  if(isCancelled(app)) return cancelLabel(app);
-  if(fac.status === "none"){
-    var first = eligibleApps(fac).slice()
+  if(noneLabelActive(fac)){
+    var first = fac.applicants.slice()
       .sort(function(a,b){ return Number(a.no) - Number(b.no); })[0];
     return first && first.id === app.id ? "重複なし" : "";
   }
+  if(isCancelled(app)) return cancelLabel(app);
+  if(fac.status === "none") return "";
   if(app.rank != null) return String(app.rank);
   return app.resultText || "";
 }
-function resultLabel(fac, app, idxInNoOrder){
-  if(app.sum && app.sum.resultOverride !== undefined) return app.sum.resultOverride;
-  if(app.resultOverride) return app.resultOverride;
-  return resultLabelRaw(fac, app, idxInNoOrder);
-}
-/* 集約は「各施設の情報を順にコピーして貼ったもの」が初期状態。
-   集約側で微調整した項目だけを a.sum / fac.sumHeading に別持ちし、
-   微調整していない項目は施設側の現在の値をそのまま表示・出力する。
-   施設側を変更すれば、微調整していない集約は自動で追随する。 */
-function sumLiveValue(fac, app, field, idxInNoOrder){
-  if(field === "date") return warekiText(app.date);
-  if(field === "resultOverride") return resultLabelRaw(fac, app, idxInNoOrder);
-  return app[field] == null ? "" : String(app[field]);
-}
+/* 元のExcelの集約シートへ書き戻す値は、施設側の現在の内容そのまま。
+   アプリ内に集約表示・微調整はない（集約は元のExcel側で見る）。 */
 function sumValue(fac, app, field, idxInNoOrder){
-  if(app.sum && app.sum[field] !== undefined) return app.sum[field];
-  if(field === "resultOverride" && app.resultOverride) return app.resultOverride;
-  return sumLiveValue(fac, app, field, idxInNoOrder);
-}
-function sumAdjusted(app, field){
-  return (app.sum && app.sum[field] !== undefined) ||
-    (field === "resultOverride" && !!app.resultOverride);
-}
-function sumHeading(fac){
-  return fac.sumHeading !== undefined ? fac.sumHeading : fac.heading;
-}
-function countSummaryAdjustments(){
-  var n = 0;
-  state.facilities.forEach(function(fac){
-    if(fac.sumHeading !== undefined) n++;
-    fac.applicants.forEach(function(a){
-      if(a.sum) n += Object.keys(a.sum).length;
-      if(a.resultOverride && !(a.sum && a.sum.resultOverride !== undefined)) n++;
-    });
-  });
-  return n;
+  if(field === "date") return datePreviewText(fac, app);
+  if(field === "resultOverride") return resultLabelRaw(fac, app, idxInNoOrder);
+  if((field === "g" && fac.gLabel === "区分") ||
+     (field === "h" && fac.hLabel === "区分")) return effectiveKubun(fac, app);
+  return app[field] == null ? "" : String(app[field]);
 }
 
 function render(){
   var app = $("app");
   var has = state.facilities.length > 0;
-  $("btnSummary").textContent = state.view === "summary" ? "施設ごと表示" : "集約表示";
-  ["btnExportXlsx","btnExportSummaryXlsx","btnExportCsv","btnPrint","btnSummary"].forEach(function(id){ $(id).disabled = !has; });
+  ["btnWriteBack"].forEach(function(id){ $(id).disabled = !has; });
   if(!has){ app.innerHTML = emptyHtml(); bindEmpty(); return; }
 
   var ordered = orderedFacilities();
@@ -942,7 +1185,7 @@ function render(){
     var gPrinted = gFacs.filter(function(f){ return f.printed; }).length;
     listHtml += '<div class="group-label">' + esc(g) + '（' + gFacs.length + '施設中 ' + gPrinted + '施設チェック済）</div><div class="fac-items">';
     gFacs.forEach(function(f){
-      var active = state.view === "facility" && activeFac() && f.id === activeFac().id;
+      var active = activeFac() && f.id === activeFac().id;
       var fElig = eligibleApps(f).length, fCanc = f.applicants.length - fElig;
       listHtml += '<div class="fac-item' + (active ? " active" : "") + '">' +
         '<label class="fac-check" title="印刷済チェック"><input type="checkbox" data-printed="' + f.id + '"' +
@@ -952,9 +1195,9 @@ function render(){
     });
     listHtml += '</div>';
   });
-  listHtml += '<div style="margin-top:.7rem"><button type="button" class="btn small" id="btnAddFac">＋ 施設を追加</button></div></aside>';
+  listHtml += '</aside>';
 
-  var mainHtml = state.view === "summary" ? summaryHtml() : facilityHtml(activeFac());
+  var mainHtml = facilityHtml(activeFac());
   app.innerHTML = '<div class="layout">' + listHtml + '<section class="panel">' + mainHtml + '</section></div>';
   bindMain();
 }
@@ -966,18 +1209,16 @@ function emptyHtml(){
       '<p>本館用・別館用の2ファイルを同時でも読み込めます（.xlsm / .xlsx）。</p>' +
       '<p>申込が40団体近く、100団体を超えても大丈夫です。印刷は複数ページに分かれ、見出し行が各ページに繰り返されます。</p>' +
       '<p>ファイルはこのブラウザの中だけで処理され、どこにも送信されません。</p>' +
-      '<p style="margin-top:1rem"><button type="button" class="btn primary" id="btnImport2">Excelファイルを選ぶ</button> ' +
-      '<button type="button" class="btn" id="btnManual">Excelなしで始める</button></p>' +
+      '<p style="margin-top:1rem"><button type="button" class="btn primary" id="btnImport2">Excelファイルを選ぶ</button></p>' +
     '</div>' +
     '<div class="steps">' +
-      '<div class="step"><span class="n">1</span><h3>Excelを読み込む</h3><p>施設ごとに申込者一覧が表示されます。目次・集約などのシートは自動で除外します。</p></div>' +
-      '<div class="step"><span class="n">2</span><h3>部屋ごとに抽選</h3><p>抽選ボタンは何回でも押せます。乱数の小さい順に順位が決まります。キャンセル団体は抽選対象から外し、残りの団体だけで順位を振ります（行は残ります）。Excelに「重複なし」「抽選なし」と表示がある施設は抽選なしとして読み込みます。それ以外で抽選が不要な施設は「抽選なし（重複なし）にする」ボタンで設定してください。決まったら「確定」で固定します。</p></div>' +
-      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日・区分・同時利用・落選は表の中で直接入力。集約は各施設の内容を順に並べた状態で、そのまま本館・別館のExcel出力や印刷ができます（微調整は任意です）。</p></div>' +
+      '<div class="step"><span class="n">1</span><h3>Excelを読み込む</h3><p>施設ごとに申込者一覧が表示されます。目次などのシートは施設一覧には出しません（集約シートは元のExcelへ書き戻すときに更新されます）。</p></div>' +
+      '<div class="step"><span class="n">2</span><h3>部屋ごとに抽選</h3><p>抽選ボタンは何回でも押せます。乱数の小さい順に順位が決まります。キャンセル団体は抽選対象から外し、残りの団体だけで順位を振ります（行は残り、確定日には「キャンセル」と入ります）。Excelに「重複なし」「抽選なし」と表示がある施設は抽選なしとして読み込みます。それ以外で抽選が不要な施設は「抽選なしにする」ボタンで設定してください。その時に抽選結果へ「重複なし」と入れるかどうか選べます（入れる場合は申込者全行分つなげたセルに表示されます）。決まったら「確定」で固定します。</p></div>' +
+      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日は初日・最終日の2か所に西暦で入力（カレンダー選択も可）すると和暦で表示されます。区分も初日・最終日の2か所に入力できます。同時利用はホールの施設だけ入力欄があります。終わったら「元のExcelに結果を入れて出力」で、読み込んだ元のExcelに結果を書き戻して元の書式のまま出せます（集約シートもその中で更新されます）（.xlsmはマクロを残して.xlsm、.xlsxは.xlsxで出力）。</p></div>' +
     '</div></div>';
 }
 function bindEmpty(){
   $("btnImport2").onclick = function(){ $("fileExcel").click(); };
-  $("btnManual").onclick = addFacilityFlow;
   var dz = $("dropZone");
   dz.addEventListener("dragover", function(e){ e.preventDefault(); dz.classList.add("dragging"); });
   dz.addEventListener("dragleave", function(){ dz.classList.remove("dragging"); });
@@ -987,6 +1228,67 @@ function bindEmpty(){
   });
 }
 
+/* 表示・印刷の列幅: 元Excelの列幅を土台に、受付番号・順位決め数値・
+   抽選結果の列を細くして、その分を団体名・区分・同時利用に回す。
+   合計幅は変えないので印刷倍率やページへの収まりはそのまま。
+   ただし確定日列だけは元の列幅に引きずられないよう下限を設ける
+   （メセナホールは元Excelで確定日が18.25と他施設の約27より狭く、
+   連続利用の日付が折り返して読みにくくなるため）。不足分は
+   団体名・区分・同時利用に回した余裕分から戻し、それでも足りなければ
+   合計幅を広げてでも確定日の幅を確保する。
+   画面と印刷で共通に使う。 */
+function displayColWidths(fac){
+  var w = ((fac.colWidths && fac.colWidths.length >= 8) ? fac.colWidths
+    : [3.25,9,18.125,14.375,17.375,26.5,13,13]).slice();
+  var orig = w.slice();
+  var freed = 0;
+  var noW = Math.min(w[1], 6.5);        // 受付番号（3桁まで入る幅）
+  freed += w[1] - noW; w[1] = noW;
+  freed += w[3] * 0.25; w[3] *= 0.75;   // 順位決め数値
+  freed += w[4] * 0.42; w[4] *= 0.58;   // 抽選結果
+  // 書き換える入力列に余裕を持たせる: 団体名2割・確定日1.5割＋残り・
+  // 区分／同時利用に各3.25割（片方だけの施設は残りを確定日へ）
+  w[2] += freed * 0.2;
+  var targets = [];
+  if(fac.gLabel) targets.push(6);       // 区分／施設名
+  if(fac.hLabel) targets.push(7);       // 同時利用
+  targets.forEach(function(i){ w[i] += freed * 0.325; });
+  w[5] += freed * (0.8 - 0.325 * targets.length); // 確定日
+  // 抽選結果をさらに細くし、その分を同時利用へ回す
+  // （同時利用がない施設は区分、それもなければ確定日へ）
+  var extra = w[4] * 0.24;
+  w[4] -= extra;
+  if(fac.hLabel) w[7] += extra;
+  else if(fac.gLabel) w[6] += extra;
+  else w[5] += extra;
+  // 確定日列の下限（他施設並みの幅をどの施設でも確保する）。
+  // ギャラリー等で確定日がF・G列にまたがる場合は合算で見る。
+  var DATE_MIN = 28;
+  var effDate = (!fac.gLabel && fac.hLabel) ? w[5] + w[6] : w[5];
+  var deficit = DATE_MIN - effDate;
+  if(deficit > 0){
+    // 団体名・区分・同時利用に回した余裕分（元の幅より広い分）から、
+    // 元の幅を下回らない範囲で比例して戻す
+    var donors = [2];
+    if(fac.gLabel) donors.push(6);
+    if(fac.hLabel) donors.push(7);
+    var remaining = deficit;
+    for(var iter = 0; iter < 4 && remaining > 0.001; iter++){
+      var avail = donors.filter(function(i){ return w[i] > orig[i] + 0.001; });
+      if(!avail.length) break;
+      var sum = avail.reduce(function(s, i){ return s + w[i]; }, 0);
+      var used = 0;
+      avail.forEach(function(i){
+        var cut = Math.min(w[i] - orig[i], remaining * w[i] / sum);
+        w[i] -= cut; used += cut;
+      });
+      remaining -= used;
+      if(used <= 0.001) break;
+    }
+    w[5] += deficit; // 戻しきれない分は合計幅が広がる（確定日を優先）
+  }
+  return w;
+}
 function facilityHtml(fac){
   if(!fac) return '<p>施設がありません。</p>';
   var dups = dupIds(fac);
@@ -995,8 +1297,8 @@ function facilityHtml(fac){
   var eligibleCount = eligibleApps(fac).length;
   var cancelledCount = fac.applicants.length - eligibleCount;
   var hasRank = fac.applicants.some(function(a){ return a.rank != null && !isCancelled(a); });
-  var html = '<h1 class="fac-heading">' + esc(fac.heading) + '</h1>';
-  html += '<div class="fac-meta"><span>' + esc(fac.group) + '／申込 ' + fac.applicants.length + '件' +
+  var html = '';
+  html += '<div class="fac-meta"><span><strong>' + esc(fac.sheetName) + '</strong>（' + esc(fac.group) + '）／申込 ' + fac.applicants.length + '件' +
     (cancelledCount ? '（抽選対象 ' + eligibleCount + '件・キャンセル ' + cancelledCount + '件）' : '') + '</span>' +
     statusBadge(fac) + printedBadge(fac) +
     (fac.status === "confirmed" && fac.confirmedAt ? '<span>確定：' + esc(fac.confirmedAt) + '</span>' : '') +
@@ -1025,23 +1327,29 @@ function facilityHtml(fac){
     (cancelledCount ? '　キャンセル ' + cancelledCount + '件は抽選対象外' : '') +
     (fac.printedAt ? '　印刷日時：' + esc(fac.printedAt) : '') + '</div>';
 
-  if(dupCount) html += '<div class="alert bad">⚠ 確定日と区分が重複している申込が ' + dupCount +
+  html += '<div class="alert bad" id="dupAlert"' + (dupCount ? '' : ' style="display:none"') +
+    '>⚠ 確定日と区分が重複している申込が ' + dupCount +
     ' 件あります（赤い行）。日程を確認してください。</div>';
   if(fac.status === "confirmed") html += '<div class="alert ok">この施設の抽選結果は確定済みです。抽選ボタンは押せません。やり直す場合は「確定を取り消す」を押してください。</div>';
-  if(fac.status === "none") html += '<div class="alert ok">抽選なし（重複なし）として確定しています' +
+  if(fac.status === "none") html += '<div class="alert ok">抽選なしとして確定しています' +
     (fac.noneReason ? '（' + esc(fac.noneReason) + '）' : '') +
+    (noneLabelActive(fac) ? '。抽選結果には「重複なし」と表示しています' : '。抽選結果は空欄です') +
     '。抽選ボタンは押せません。やり直す場合は「確定を取り消す」を押してください。</div>';
-  if(fac.applicants.length === 0) html += '<div class="alert info">申込がありません。「申込者を追加」から手動で追加もできます。</div>';
+  if(fac.applicants.length === 0) html += '<div class="alert info">申込がありません。</div>';
   if(cancelledCount) html += '<div class="alert info">キャンセル ' + cancelledCount +
     '件は抽選対象外です。抽選は残り ' + eligibleCount + '団体で順位を振ります。' +
     'キャンセル団体の行と受付番号はそのまま残ります（順位は付きません）。</div>';
-  if(eligibleCount === 1 && !locked) html += '<div class="alert info">抽選対象が1団体のため抽選は行いません。「抽選なし（重複なし）にする」を押してください。</div>';
+  if(eligibleCount === 1 && !locked) html += '<div class="alert info">抽選対象が1団体のため抽選は行いません。「抽選なしにする」を押してください。</div>';
 
   html += '<div class="draw-controls no-print">' +
     '<button type="button" class="draw-btn" id="btnDraw"' + (locked || eligibleCount < 2 ? " disabled" : "") + '>🎲 抽選する</button>' +
     '<button type="button" class="confirm-btn" id="btnConfirm"' + (locked || !hasRank ? " disabled" : "") + '>この結果で確定</button>' +
     '<div class="sub-btns">' +
-      '<button type="button" class="btn small" id="btnNone"' + (locked ? " disabled" : "") + '>抽選なし（重複なし）にする</button>' +
+      '<button type="button" class="btn small" id="btnNone"' + (locked ? " disabled" : "") + '>抽選なしにする</button>' +
+      (fac.status === "none"
+        ? '<button type="button" class="btn small" id="btnNoneLabel">' +
+          (fac.noneLabel === false ? '抽選結果に「重複なし」と入れる' : '「重複なし」を入れない') + '</button>'
+        : '') +
       (locked ? '<button type="button" class="btn small danger" id="btnUnlock">確定を取り消す</button>' : '') +
     '</div>' +
     '<div class="sub-btns">' +
@@ -1050,147 +1358,137 @@ function facilityHtml(fac){
     '</div></div>';
 
   html += '<div class="sort-row no-print"><span class="seg" role="group" aria-label="表示順">' +
-    '<button type="button" data-sort="rank" class="' + (state.sortMode === "rank" ? "active" : "") + '">順位順</button>' +
+    '<button type="button" data-sort="rank" class="' + (state.sortMode === "rank" ? "active" : "") + '">抽選結果順</button>' +
     '<button type="button" data-sort="no" class="' + (state.sortMode === "no" ? "active" : "") + '">受付番号順</button></span>' +
-    '<span class="hint">確定日・区分・同時利用は表の中で直接入力できます。キャンセル団体は確定日下の「キャンセル」ボタンで抽選対象外にでき、行・受付番号は残ります。「希望」ボタンで第1〜第5希望をメモでき、確定日に反映できます（自動割当はしません）。</span></div>';
+    '<span class="hint">確定日は初日・最終日の2か所に西暦（例 2027/5/2）で入力するか、カレンダーから選んでください。和暦で表示されます。単日利用は最終日を空にしてください。区分も初日・最終日の2か所に入力できます（例 初日「午後・夜間」・最終日「全日」）。' +
+    (isGalleryFac(fac) ? '美術ギャラリーは初日を入れると最終日（+6日）が自動で表示されます。' : '') +
+    '同時利用はホールの施設だけ入力欄があります。Excelへの出力は、表示順によらず受付番号順で元のExcelに書き戻します。</span></div>';
 
   var showG = !!fac.gLabel, showH = !!fac.hLabel;
-  html += '<div class="tbl-wrap' + (fac.applicants.length > 30 ? ' many' : '') + '"><table class="resp"><thead><tr>' +
-    '<th style="text-align:center">順位</th><th style="text-align:center">受付番号</th><th>団体名／氏名</th>' +
-    '<th>順位決め数値</th><th>確定日</th>' +
+  var gallery = isGalleryFac(fac); // 確定日はF列=初日・G列=～最終日の2列（美術ギャラリー）
+  // 元Excelシートの列幅（A〜H列）の比率で表示する。操作列は置かず、
+  // 表はExcelの形のまま。
+  var widths = displayColWidths(fac);
+  var colUnits = [widths[0], widths[1], widths[2], widths[3], widths[4], widths[5]];
+  if(gallery) colUnits.push(widths[6]);
+  if(showG) colUnits.push(widths[6]);
+  if(showH) colUnits.push(widths[7]);
+  var colTotal = colUnits.reduce(function(sum, u){ return sum + u; }, 0);
+  html += '<div class="xl-sheet"><h1 class="xl-sheet-heading">' + esc(fac.heading) + '</h1>';
+  html += '<div class="tbl-wrap' + (fac.applicants.length > 30 ? ' many' : '') +
+    '"><table class="resp xl-screen"><colgroup>' +
+    colUnits.map(function(u){
+      return '<col style="width:' + (u / colTotal * 100).toFixed(2) + '%">';
+    }).join("") + '</colgroup><thead><tr>' +
+    '<th class="xl-spacer"></th><th>受付番号</th><th>団体名/氏名</th>' +
+    '<th style="color:#d40000">順位決め数値</th><th>抽選結果</th><th>確定日</th>' +
+    (gallery ? '<th aria-label="最終日"></th>' : '') +
     (showG ? '<th>' + esc(fac.gLabel) + '</th>' : '') +
     (showH ? '<th>' + esc(fac.hLabel) + '</th>' : '') +
-    '<th class="no-print" style="text-align:center">希望</th><th class="no-print"></th></tr></thead><tbody>';
+    '</tr></thead><tbody>';
 
-  sortedApps(fac).forEach(function(a){
+  var mergeNone = mergeNoneInfo(fac);
+  sortedApps(fac).forEach(function(a, rowIdx){
     var cancelled = isCancelled(a);
-    var rankCell = (cancelled || fac.status === "none") ? "—" : (a.rank != null ? a.rank : "—");
-    var isLost = /^(落選|辞退|キャンセル|取消)$/.test(String(a.date || "").trim());
+    var resultText = resultLabelRaw(fac, a, 0);
     html += '<tr data-row="' + a.id + '" class="' + (cancelled ? "cancelled " : "") +
       (dups[a.id] ? "dup" : (a.rank === 1 && !cancelled && fac.status !== "none" ? "rank1" : "")) + '">' +
-      '<td class="rank"><span class="rank-num">' + rankCell + '</span></td>' +
+      '<td class="xl-spacer"></td>' +
       '<td class="no" data-label="受付番号">' + esc(a.no) + '</td>' +
-      '<td class="name"><input type="text" data-field="name" value="' + esc(a.name) + '" aria-label="団体名／氏名">' +
-        (cancelled ? '<span class="badge cancelled">' + esc(cancelLabel(a)) + '（抽選対象外）</span>' : '') + '</td>' +
-      '<td class="rand" data-label="順位決め数値">' + (a.rand != null && !cancelled ? a.rand.toFixed(6) : "—") + '</td>' +
-      '<td class="date" data-label="確定日"><input type="text" data-field="date" value="' + esc(a.date) +
-        '" placeholder="例）2027/7/19（月）" class="' + (isLost ? "lost" : "") + '" aria-label="確定日">' +
-        '<span class="quick no-print">' +
-        '<button type="button" class="cancel-toggle' + (cancelled ? ' restore' : '') +
-        '" data-cancel-toggle="' + a.id + '"' +
-        (locked ? ' disabled title="確定を取り消してから変更できます"' : '') + '>' +
-        (cancelled ? '抽選対象に戻す' : 'キャンセル') + '</button>' +
-        '<button type="button" data-quick="落選">落選</button>' +
-        '<button type="button" data-quick="辞退">辞退</button><button type="button" data-quick="">クリア</button></span></td>' +
-      (showG ? '<td class="gcol" data-label="' + esc(fac.gLabel) + '">' + colInput(fac.gLabel, "g", a.g) + '</td>' : '') +
-      (showH ? '<td class="hcol" data-label="' + esc(fac.hLabel) + '">' + colInput(fac.hLabel, "h", a.h) + '</td>' : '') +
-      '<td class="wishbtn no-print"><button type="button" class="wish-toggle' +
-        (wishesOf(a).some(function(w){ return String(w).trim(); }) ? " has" : "") +
-        '" data-wish-toggle="' + a.id + '" aria-expanded="' + !!expandedWishes[a.id] + '">希望 ' +
-        (expandedWishes[a.id] ? "▴" : "▾") + '</button></td>' +
-      '<td class="del no-print"><button type="button" class="del-btn" data-del="' + a.id + '" title="この申込者を削除" aria-label="削除">✕</button></td>' +
+      '<td class="name"><textarea data-field="name" rows="' + nameRows(a.name) +
+        '" aria-label="団体名／氏名">' + esc(a.name) + '</textarea>' +
+        (cancelled ? '<span class="badge cancelled">' + esc(cancelLabel(a)) + '（抽選対象外）</span>' : '') +
+        '</td>' +
+      '<td class="rand" data-label="順位決め数値">' + (a.rand != null && !cancelled ? a.rand.toFixed(6) : "") + '</td>' +
+      // 「重複なし」は全行分つなげた1つのセル（元Excelの結合セルと同じ形）
+      (mergeNone && rowIdx > 0 ? ''
+        : mergeNone
+          ? '<td class="result none-merged" data-label="抽選結果" rowspan="' +
+            fac.applicants.length + '">' + esc(resultText) + '</td>'
+          : '<td class="result" data-label="抽選結果">' + esc(resultText) + '</td>') +
+      '<td class="date" data-label="確定日">' + dateCellHtml(fac, a, cancelled, locked) + '</td>' +
+      (gallery ? '<td class="gallery-end" data-label="最終日">' +
+        esc(galleryEndText(fac, a)) + '</td>' : '') +
+      (showG ? '<td class="gcol' + colClass(fac.gLabel) + '" data-label="' + esc(fac.gLabel) + '">' + colInput(fac.gLabel, "g", a.g, a) + '</td>' : '') +
+      (showH ? '<td class="hcol' + colClass(fac.hLabel) + '" data-label="' + esc(fac.hLabel) + '">' + colInput(fac.hLabel, "h", a.h, a) + '</td>' : '') +
       '</tr>';
-    if(expandedWishes[a.id]){
-      html += '<tr class="wish-row no-print" data-wish-row="' + a.id + '"><td colspan="9">' +
-        '<div class="wish-grid">' +
-        wishesOf(a).map(function(w, wi){
-          return '<div class="wish-item"><label>第' + (wi + 1) + '希望</label>' +
-            '<input type="text" data-wish="' + wi + '" value="' + esc(w) +
-            '" placeholder="例）2027/7/19（月）全日" aria-label="第' + (wi + 1) + '希望">' +
-            '<button type="button" data-wish-apply="' + wi + '" title="この希望を確定日に反映">確定日に反映</button></div>';
-        }).join("") +
-        '</div><div class="wish-note">希望はメモ用です。重複した場合は順位の高い方を優先し、もう一方は第2希望以降を手動で確定日に反映してください。連続利用は「2027/7/19（月）～20日（火）」のように書けます。</div>' +
-        '</td></tr>';
-    }
   });
-  html += '</tbody></table></div>';
-  html += '<div class="table-foot no-print"><button type="button" class="btn small" id="btnAddApp">＋ 申込者を追加</button>' +
-    '<span class="hint">入力内容は自動でこのブラウザに保存されます。再読み込みしても消えません。</span></div>';
+  html += '</tbody></table></div></div>';
   return html;
 }
-function colInput(label, field, value){
+/* 確定日・区分・同時利用・施設名は連続利用や部屋ごとの違いを
+   そのまま書ける自由入力（複数行）。行数は内容に合わせて広がる。 */
+/* 長い団体名は切れずに折り返して全部見えるよう、文字数から行数を見積もる */
+function nameRows(value){
+  var rows = 0;
+  String(value || "").split("\n").forEach(function(line){
+    rows += Math.max(1, Math.ceil(textEm(line) / 10));
+  });
+  return Math.max(1, rows);
+}
+function flexRows(value, minRows){
+  var lines = String(value || "").split("\n").length;
+  return Math.max(minRows, Math.min(lines, 8));
+}
+function colClass(label){
+  return label === "同時利用" ? " simul" : label === "区分" ? " kubun" : "";
+}
+function colPlaceholder(label){
   if(label === "同時利用")
-    return '<textarea data-field="' + field + '" rows="1" aria-label="同時利用" placeholder="例）リハ室1">' + esc(value) + '</textarea>';
-  var list = label === "区分" ? ' list="kubunList"' : '';
-  return '<input type="text" data-field="' + field + '" value="' + esc(value) + '"' + list +
-    ' aria-label="' + esc(label) + '">';
+    return "例）楽屋1（全日）";
+  if(label === "区分")
+    return "例）午前～午後";
+  if(label === "施設名")
+    return "例）展示室1・2";
+  return "自由入力";
 }
-
-function warekiText(text){
-  var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})（(.)）$/.exec(String(text || "").trim());
-  if(!m) return text;
-  var y = Number(m[1]);
-  if(y >= 2019) return "令和" + (y - 2018) + "年" + Number(m[2]) + "月" + Number(m[3]) + "日(" + m[4] + ")";
-  return y + "年" + Number(m[2]) + "月" + Number(m[3]) + "日(" + m[4] + ")";
+function colInput(label, field, value, appObj){
+  if(label === "区分" && appObj) return kubunCellHtml(appObj);
+  var minRows = label === "同時利用" ? 4 : 2;
+  return '<textarea data-field="' + field + '" rows="' + flexRows(value, minRows) +
+    '" aria-label="' + esc(label) + '" placeholder="' + colPlaceholder(label) + '">' +
+    esc(value) + '</textarea>';
 }
-function todayWareki(){
-  var d = new Date();
-  var y = d.getFullYear();
-  var era = y >= 2019 ? "令和" + (y - 2018) + "年" : y + "年";
-  return era + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+/* 確定日: 初日・最終日の2か所。西暦の直接入力とカレンダー選択の両対応で、
+   入れた日付は和暦で表示する。ギャラリーは初日だけ入力し、最終日（+6日）は
+   隣の列に自動表示する（元ExcelのF列・G列と同じ形）。 */
+function datePartHtml(part, label, iso, disabled){
+  return '<div class="date-part"><span class="part-label">' + label + '</span>' +
+    '<input type="text" inputmode="numeric" data-date-part="' + part + '" value="' +
+    esc(isoToWestern(iso)) + '" placeholder="2027/5/2" aria-label="確定日（' + label + '）"' +
+    (disabled ? ' disabled' : '') + '>' +
+    '<button type="button" class="cal-btn no-print" data-cal="' + part +
+    '" title="カレンダーから選ぶ" aria-label="カレンダーから' + label + 'を選ぶ"' +
+    (disabled ? ' disabled' : '') + '><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>' +
+    '<input type="date" class="date-picker-hidden" data-date-picker="' + part +
+    '" value="' + esc(iso || "") + '" tabindex="-1" aria-hidden="true"></div>';
 }
-function summaryHtml(){
-  var ordered = orderedFacilities();
-  var groups = [];
-  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
-  var adjCount = countSummaryAdjustments();
-  var html = '<div class="summary">';
-  html += '<div class="sort-row no-print">' +
-    '<button type="button" class="btn primary" id="btnSumExport">集約Excel（本館・別館）を出力</button>' +
-    '<button type="button" class="btn" data-print-summary="all">🖨 集約を印刷／PDF保存</button>' +
-    (groups.indexOf("本館") >= 0 ? '<button type="button" class="btn" data-print-summary="本館">本館だけ印刷</button>' : '') +
-    (groups.indexOf("別館") >= 0 ? '<button type="button" class="btn" data-print-summary="別館">別館だけ印刷</button>' : '') +
-    '<button type="button" class="btn small" id="btnSumReset"' + (adjCount ? '' : ' disabled') + '>微調整をリセット</button>' +
-    '<span class="hint">' + (adjCount
-      ? '微調整：' + adjCount + 'か所（黄色の項目）。微調整していない項目は施設側の現在の内容そのままです。'
-      : '微調整なし：各施設の内容を順に並べた状態です。このままExcel出力・印刷できます。') + '</span></div>' +
-    '<div class="sort-row no-print"><span class="hint">市への報告資料です。何も触らなければ、各施設の情報をコピーして順に貼った状態で出力できます。表の中を直接編集すれば集約側だけ微調整でき（施設側は変わりません）、施設側を変更すると微調整していない項目は自動で追随します。印刷ボタンを押すと印刷用ページが開いて印刷ダイアログが出ます（開けない場合は印刷用HTMLがダウンロードされます）。PDFは印刷ダイアログで「PDFに保存」を選んでください。</span></div>';
-  groups.forEach(function(g){
-    html += '<section class="sum-group" data-group="' + esc(g) + '">';
-    html += '<div class="sum-title"><h2>' + esc(g) + '施設の施設予約抽選　抽選結果</h2>' +
-      '<span class="sum-date">' + todayWareki() + '</span></div>';
-    ordered.filter(function(f){ return f.group === g; }).forEach(function(fac){
-      var suffix = fac.applicants.length === 0 ? "：申込なし" : "";
-      html += '<div class="sum-fac"><h3><input type="text" class="sum-heading-input' +
-        (fac.sumHeading !== undefined ? ' sum-adjusted' : '') + '" data-sum-heading="' + fac.id +
-        '" value="' + esc(sumHeading(fac)) + '" aria-label="施設見出し">' + esc(suffix) +
-        ' <span class="no-print">' + statusBadge(fac) + ' ' + printedBadge(fac) + '</span></h3>';
-      if(fac.applicants.length){
-        var dups = dupIds(fac);
-        var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
-        html += '<div class="tbl-wrap' + (fac.applicants.length > 30 ? ' many' : '') + '"><table class="sum-table"><thead><tr>' +
-          '<th class="c-no">受付番号</th><th>団体名/氏名</th><th class="c-date">確定日</th>' +
-          (fac.gLabel ? '<th>' + esc(fac.gLabel) + '</th>' : '') +
-          (fac.hLabel ? '<th>' + esc(fac.hLabel) + '</th>' : '') +
-          '<th class="c-result">抽選結果</th></tr></thead><tbody>';
-        noOrder.forEach(function(a, idx){
-          var fid = fac.id, aid = a.id;
-          function sumInput(field, label){
-            return '<input type="text"' + (sumAdjusted(a, field) ? ' class="sum-adjusted"' : '') +
-              ' data-sum-field="' + field + '" data-sum-fac="' + fid +
-              '" data-sum-app="' + aid + '" value="' + esc(sumValue(fac, a, field, idx)) +
-              '" aria-label="' + esc(label) + '">';
-          }
-          html += '<tr class="' + (isCancelled(a) ? "cancelled-row " : "") + (dups[a.id] ? "dup" : "") + '">' +
-            '<td class="c-no">' + sumInput("no", "受付番号") + '</td>' +
-            '<td class="c-name">' + sumInput("name", "団体名/氏名") + '</td>' +
-            '<td class="c-date">' + sumInput("date", "確定日") + '</td>' +
-            (fac.gLabel ? '<td class="c-mid">' + sumInput("g", fac.gLabel) + '</td>' : '') +
-            (fac.hLabel ? '<td class="c-mid">' + (fac.hLabel === "同時利用"
-              ? '<textarea' + (sumAdjusted(a, "h") ? ' class="sum-adjusted"' : '') +
-                ' data-sum-field="h" data-sum-fac="' + fid + '" data-sum-app="' + aid +
-                '" rows="1" aria-label="同時利用">' + esc(sumValue(fac, a, "h", idx)) + '</textarea>'
-              : sumInput("h", fac.hLabel)) + '</td>' : '') +
-            '<td class="c-result">' + sumInput("resultOverride", "抽選結果") + '</td></tr>';
-        });
-        html += '</tbody></table></div>';
-      }
-      html += '</div>';
-    });
-    html += '</section>';
-  });
-  html += '</div>';
+function dateCellHtml(fac, a, cancelled, locked){
+  var preview = datePreviewText(fac, a);
+  var isStatus = cancelled || !!dateStatusText(a);
+  var html = datePartHtml("start", "初日", a.dateStart, cancelled);
+  if(!isGalleryFac(fac))
+    html += datePartHtml("end", "最終日", a.dateEnd, cancelled);
+  if(preview)
+    html += '<div class="date-preview' + (isStatus ? ' status' : '') + '">' +
+      esc(preview) + '</div>';
+  html += '<span class="quick no-print">' +
+    '<button type="button" class="cancel-toggle' + (cancelled ? ' restore' : '') +
+    '" data-cancel-toggle="' + a.id + '"' +
+    (locked ? ' disabled title="確定を取り消してから変更できます"' : '') + '>' +
+    (cancelled ? '抽選対象に戻す' : 'キャンセル') + '</button>' +
+    '<button type="button" data-quick="辞退"' + (cancelled ? ' disabled' : '') + '>辞退</button>' +
+    '<button type="button" data-quick="落選"' + (cancelled ? ' disabled' : '') + '>落選</button></span>';
   return html;
+}
+/* 区分: 初日・最終日の2か所（単日なら最終日は空でよい） */
+function kubunCellHtml(a){
+  return '<div class="kubun-part"><span class="part-label">初日</span>' +
+    '<input type="text" data-kubun-part="start" value="' + esc(a.kubunStart || "") +
+    '" placeholder="例）午後・夜間" aria-label="区分（初日）"></div>' +
+    '<div class="kubun-part"><span class="part-label">最終日</span>' +
+    '<input type="text" data-kubun-part="end" value="' + esc(a.kubunEnd || "") +
+    '" placeholder="例）全日" aria-label="区分（最終日）"></div>';
 }
 
 /* ============================================================
@@ -1201,9 +1499,6 @@ function summaryHtml(){
    見出し「■施設名　令和○年(○年)○月分」、20行分の罫線、
    確定日は「令和9年7月19日(月)」形式。列幅・印刷倍率は
    読み込んだExcelのシート設定を使う。
-   集約シート: 団体名列は非表示（受付番号は赤字）、
-   「本館/別館施設の施設予約抽選　抽選結果」と日付、施設ごとに
-   見出し＋表（受付番号・確定日・区分等・抽選結果）。
    Museアプリ内のサンドボックスでは window.print() が開けない
    ことがあるため、印刷用ページを別タブ（blob URL）で開き、
    そちらで自動的に印刷ダイアログを起動する。別タブも
@@ -1221,35 +1516,6 @@ function xlFont(text, colUnits, scale, maxPt, minPt){
   var avail = colUnits * 6.12 * scale / 100 - 4;
   var size = Math.min(maxPt * scale / 100, avail / Math.max(textEm(text), 0.1));
   return Math.max((minPt || 6) * scale / 100, size).toFixed(1);
-}
-function xlWrapFont(text, colUnits, scale, maxPt, rowPt){
-  var avail = colUnits * 6.12 * scale / 100 - 4;
-  for(var size = maxPt * scale / 100; size > 4; size -= 0.5){
-    var lines = 0;
-    String(text || "").split("\n").forEach(function(line){
-      lines += Math.max(1, Math.ceil(textEm(line) * size / avail));
-    });
-    if(lines * size * 1.25 <= rowPt) return size.toFixed(1);
-  }
-  return "4.0";
-}
-function xlDateText(text, galleryRange){
-  var raw = String(text || "").trim();
-  var t = warekiText(raw).replace(/（([日月火水木金土])）/g, "($1)");
-  var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})/.exec(raw);
-  var w = /^(令和|平成)(\d+)年(\d+)月(\d+)日/.exec(t);
-  var y = null, mo = null, d = null;
-  if(m){ y = +m[1]; mo = +m[2]; d = +m[3]; }
-  else if(w){ y = (w[1] === "令和" ? 2018 : 1988) + (+w[2]); mo = +w[3]; d = +w[4]; }
-  if(y && m && t === raw){ // 曜日なしの西暦表記も和暦表示に
-    var wd = "日月火水木金土"[new Date(y, mo - 1, d).getDay()];
-    t = warekiText(y + "/" + mo + "/" + d + "（" + wd + "）");
-  }
-  if(galleryRange && y && t.indexOf("～") < 0){ // ギャラリーは7日間「～○日(曜)」
-    var end = new Date(y, mo - 1, d + 6);
-    t += "～" + end.getDate() + "日(" + "日月火水木金土"[end.getDay()] + ")";
-  }
-  return t;
 }
 function xlHeadingHtml(heading, totalUnits, spacerUnits, scale){
   var cap = textEm(heading) > 34 ? 10 : 12;
@@ -1272,22 +1538,22 @@ function xlTableOpen(cols, scale, headerRowPt){
   return html + '</tr></thead><tbody>';
 }
 function mergeNoneInfo(fac){
-  return fac.status === "none" && fac.applicants.length > 1 &&
-    !fac.applicants.some(function(a){ return isCancelled(a) || (a.sum && a.sum.resultOverride !== undefined); });
+  // 「重複なし」を入れる場合だけ、申込者全行分の抽選結果列をつなげる
+  return noneLabelActive(fac) && fac.applicants.length > 1;
 }
 function facilityPrintHtml(fac){
-  var widths = (fac.colWidths && fac.colWidths.length >= 8) ? fac.colWidths
-    : [3.25,9,18.125,14.375,17.375,26.5,13,13];
+  var widths = displayColWidths(fac);
   var scale = fac.printScale || 75;
-  var gallery = !fac.gLabel && !!fac.hLabel; // 確定日がF・G列にまたがる
+  var gallery = isGalleryFac(fac); // 確定日はF列=初日・G列=～最終日の2列
   var cols = [
     { kind:"spacer", units:widths[0] },
     { kind:"no", label:"受付番号", units:widths[1] },
     { kind:"name", label:"団体名/氏名", units:widths[2] },
     { kind:"rand", label:"順位決め数値", units:widths[3] },
     { kind:"result", label:"抽選結果", units:widths[4] },
-    { kind:"date", label:"確定日", units:gallery ? widths[5] + widths[6] : widths[5] }
+    { kind:"date", label:"確定日", units:widths[5] }
   ];
+  if(gallery) cols.push({ kind:"galleryEnd", label:"", units:widths[6] });
   if(fac.gLabel) cols.push({ kind:"g", label:fac.gLabel, units:widths[6] });
   if(fac.hLabel) cols.push({ kind:"h", label:fac.hLabel, units:widths[7] });
   var total = cols.reduce(function(sum, c){ return sum + c.units; }, 0);
@@ -1301,11 +1567,13 @@ function facilityPrintHtml(fac){
   for(var i = 0; i < rowCount; i++){
     var a = apps[i] || null;
     html += '<tr style="height:' + rowPt.toFixed(1) + 'pt"><td class="xl-spacer"></td>';
-    html += '<td class="xl-c xl-b" style="font-size:' + (20 * scale / 100).toFixed(1) + 'pt">' +
+    html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
+      xlFont("888", widths[1], scale, 20, 10) + 'pt">' +
       esc(a ? a.no : String(maxNo + (i - apps.length) + 1)) + '</td>';
-    html += '<td class="xl-b xl-nowrap" style="font-size:' +
-      xlFont(a ? a.name : "", widths[2], scale, 20, 6) + 'pt">' + esc(a ? a.name : "") + '</td>';
-    html += '<td class="xl-nowrap" style="color:#ff0000;font-size:' + (18 * scale / 100).toFixed(1) + 'pt">' +
+    html += '<td class="xl-b xl-wrap" style="font-size:' +
+      xlFont(a ? a.name : "", widths[2], scale, 20, 12) + 'pt">' + esc(a ? a.name : "") + '</td>';
+    html += '<td class="xl-nowrap" style="color:#ff0000;font-size:' +
+      xlFont("0.000000", widths[3], scale, 18, 8) + 'pt">' +
       (a && a.rand != null && !isCancelled(a) ? a.rand.toFixed(6) : "") + '</td>';
     if(mergeNone && i > 0 && a){
       // 「重複なし」は全行にまたがるセル（元シートの結合セル）
@@ -1317,103 +1585,24 @@ function facilityPrintHtml(fac){
       html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
         xlFont(res, widths[4], scale, 20, 8) + 'pt">' + esc(res) + '</td>';
     }
-    var dateText = a ? xlDateText(a.date, gallery) : "";
-    html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
-      xlFont(dateText, cols[5].units, scale, 14, 7) + 'pt">' + esc(dateText) + '</td>';
+    // 確定日は和暦（連続利用は「令和○年○月○日(●)～△日(▲)」、
+    // ギャラリーはF列=初日・G列=～最終日）、区分は「初日区分～最終日区分」
+    var flexPt = (14 * scale / 100).toFixed(1);
+    var dateText = a ? datePreviewText(fac, a) : "";
+    html += '<td class="xl-c xl-b xl-wrap" style="font-size:' + flexPt + 'pt">' +
+      esc(dateText) + '</td>';
+    if(gallery)
+      html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' + flexPt + 'pt">' +
+        esc(a ? galleryEndText(fac, a) : "") + '</td>';
     if(fac.gLabel)
-      html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
-        xlFont(a ? a.g : "", widths[6], scale, 14, 7) + 'pt">' + esc(a ? a.g : "") + '</td>';
-    if(fac.hLabel){
-      var hText = a ? a.h : "";
-      var wrap = fac.hLabel === "同時利用";
-      html += '<td class="xl-c xl-b' + (wrap ? ' xl-wrap' : ' xl-nowrap') + '" style="font-size:' +
-        (wrap ? xlWrapFont(hText, widths[7], scale, 14, rowPt - 2)
-              : xlFont(hText, widths[7], scale, 14, 7)) + 'pt">' + esc(hText) + '</td>';
-    }
+      html += '<td class="xl-c xl-b xl-wrap" style="font-size:' + flexPt + 'pt">' +
+        esc(a ? (fac.gLabel === "区分" ? effectiveKubun(fac, a) : a.g) : "") + '</td>';
+    if(fac.hLabel)
+      html += '<td class="xl-c xl-b xl-wrap" style="font-size:' + flexPt + 'pt">' +
+        esc(a ? (fac.hLabel === "区分" ? effectiveKubun(fac, a) : a.h) : "") + '</td>';
     html += '</tr>';
   }
   return html + '</tbody></table></div>';
-}
-function summaryPrintHtml(scope){
-  var ordered = orderedFacilities();
-  var groups = [];
-  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
-  if(scope && scope !== "all") groups = groups.filter(function(g){ return g === scope; });
-  var now = new Date();
-  var todayText = now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate();
-  var html = "";
-  groups.forEach(function(g, gi){
-    var scale = g === "別館" ? 76 : 72; // 元Excel集約シートの印刷倍率
-    var wA = 3.25, wB = g === "別館" ? 9 : 8.43, wD = 31.5,
-        wE = g === "別館" ? 18.25 : 22.125, wF = 21.75, wG = 16.75;
-    var titlePt = (wA + wB + wD + wE + wF + wG) * 6.12 * scale / 100;
-    html += '<div class="xl-page"' + (gi > 0 ? ' style="page-break-before:always"' : '') + '>' +
-      '<div class="xl-title" style="width:' + titlePt.toFixed(1) + 'pt;height:' +
-      (18.75 * scale / 100).toFixed(1) + 'pt;margin-bottom:' + (18.75 * scale / 100).toFixed(1) +
-      'pt;font-size:' + (11 * scale / 100).toFixed(1) + 'pt">' +
-      '<span class="xl-b">' + esc(g) + '施設の施設予約抽選　抽選結果</span>' +
-      '<span>' + todayText + '</span></div>';
-    ordered.filter(function(f){ return f.group === g; }).forEach(function(fac){
-      var gallery = !fac.gLabel && !!fac.hLabel;
-      var both = !!fac.gLabel && !!fac.hLabel;
-      var cols = [
-        { kind:"spacer", units:wA },
-        { kind:"no", label:"受付番号", units:wB },
-        { kind:"date", label:"確定日", units:wD }
-      ];
-      if(fac.gLabel || fac.hLabel)
-        cols.push({ kind:"g", label:fac.gLabel || fac.hLabel, units:wE });
-      if(both) cols.push({ kind:"h", label:fac.hLabel, units:wF });
-      cols.push({ kind:"result", label:"抽選結果", units:both ? wG : wF });
-      var total = cols.reduce(function(sum, c){ return sum + c.units; }, 0);
-      var suffix = fac.applicants.length === 0 ? "：申込なし" : "";
-      html += '<div class="xl-fac" style="margin-bottom:' + (18.75 * scale / 100).toFixed(1) + 'pt">' +
-        xlHeadingHtml(sumHeading(fac) + suffix, total, wA, scale);
-      if(fac.applicants.length){
-        html += xlTableOpen(cols, scale, 25.5);
-        var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no) - Number(b.no); });
-        var mergeNone = mergeNoneInfo(fac);
-        noOrder.forEach(function(a, idx){
-          var dateText = xlDateText(sumValue(fac, a, "date", idx), gallery);
-          html += '<tr style="height:' + (33 * scale / 100).toFixed(1) + 'pt"><td class="xl-spacer"></td>' +
-            '<td class="xl-c xl-b" style="color:#ff0000;font-size:' + (20 * scale / 100).toFixed(1) + 'pt">' +
-            esc(sumValue(fac, a, "no", idx)) + '</td>' +
-            '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
-            xlFont(dateText, wD, scale, 14, 7) + 'pt">' + esc(dateText) + '</td>';
-          if(fac.gLabel || fac.hLabel){
-            var gLabel = fac.gLabel || fac.hLabel;
-            var gText = sumValue(fac, a, fac.gLabel ? "g" : "h", idx);
-            var gWrap = gLabel === "同時利用";
-            html += '<td class="xl-c xl-b' + (gWrap ? ' xl-wrap' : ' xl-nowrap') + '" style="font-size:' +
-              (gWrap ? (14 * scale / 100).toFixed(1) : xlFont(gText, wE, scale, 14, 7)) + 'pt">' +
-              esc(gText) + '</td>';
-          }
-          if(both){
-            var hText = sumValue(fac, a, "h", idx);
-            var hWrap = fac.hLabel === "同時利用";
-            html += '<td class="xl-c xl-b' + (hWrap ? ' xl-wrap' : ' xl-nowrap') + '" style="font-size:' +
-              (hWrap ? (14 * scale / 100).toFixed(1) : xlFont(hText, wF, scale, 14, 7)) + 'pt">' +
-              esc(hText) + '</td>';
-          }
-          if(mergeNone && idx > 0){
-            // 「重複なし」は全行にまたがるセル
-          }else if(mergeNone && idx === 0){
-            html += '<td class="xl-c xl-b" rowspan="' + noOrder.length + '" style="font-size:' +
-              (14 * scale / 100).toFixed(1) + 'pt">重複なし</td>';
-          }else{
-            var res = sumValue(fac, a, "resultOverride", idx);
-            html += '<td class="xl-c xl-b xl-nowrap" style="font-size:' +
-              xlFont(res, both ? wG : wF, scale, 14, 8) + 'pt">' + esc(res) + '</td>';
-          }
-          html += '</tr>';
-        });
-        html += '</tbody></table>';
-      }
-      html += '</div>';
-    });
-    html += '</div>';
-  });
-  return html;
 }
 function buildPrintDocument(title, contentHtml){
   var css =
@@ -1428,7 +1617,6 @@ function buildPrintDocument(title, contentHtml){
     ".xl-wrap{overflow-x:auto;padding:12px 0 24px}" +
     ".xl-page{background:#fff;width:210mm;min-height:297mm;margin:0 auto 12px;" +
     "padding:19mm 17.8mm;box-shadow:0 1px 6px rgba(0,0,0,.25)}" +
-    ".xl-title{display:flex;justify-content:space-between;align-items:center}" +
     ".xl-heading{display:flex;align-items:center;font-weight:700;white-space:nowrap;overflow:hidden}" +
     ".xl-table{border-collapse:collapse;table-layout:fixed}" +
     ".xl-table th,.xl-table td{border:1px solid #000;padding:0 2px;vertical-align:middle;overflow:hidden}" +
@@ -1444,8 +1632,7 @@ function buildPrintDocument(title, contentHtml){
        見出し行（thead）は各ページの先頭に繰り返される */
     ".xl-table thead{display:table-header-group}" +
     ".xl-table tr{break-inside:avoid;page-break-inside:avoid}" +
-    ".xl-fac{break-inside:auto;page-break-inside:auto}" +
-    ".xl-heading,.xl-title{break-after:avoid;page-break-after:avoid}}";
+    ".xl-heading{break-after:avoid;page-break-after:avoid}}";
   return "<!doctype html>\n<html lang=\"ja\"><head><meta charset=\"utf-8\">" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
     "<title>" + esc(title) + "</title><style>" + css + "</style></head><body>" +
@@ -1478,11 +1665,23 @@ function openPrint(title, filename, contentHtml){
 /* ============================================================
    操作
    ============================================================ */
+function autoGrow(el){
+  el.style.height = "auto";
+  if(!el.value) return; // 空欄は rows の高さのまま（例文で伸ばさない）
+  el.style.height = Math.max(el.scrollHeight, 0) + "px";
+}
+function bindAutoGrow(){
+  document.querySelectorAll("td textarea[data-field]")
+    .forEach(function(el){
+      autoGrow(el);
+      el.addEventListener("input", function(){ autoGrow(el); });
+    });
+}
 function bindMain(){
+  bindAutoGrow();
   document.querySelectorAll("[data-fac]").forEach(function(btn){
     btn.onclick = function(){
       state.activeId = btn.getAttribute("data-fac");
-      state.view = "facility";
       save(); render();
     };
   });
@@ -1495,79 +1694,13 @@ function bindMain(){
       save(); render();
     });
   });
-  var addFac = $("btnAddFac");
-  if(addFac) addFac.onclick = addFacilityFlow;
-  document.querySelectorAll("[data-print-summary]").forEach(function(btn){
-    btn.onclick = function(){
-      var scope = btn.getAttribute("data-print-summary");
-      var label = scope === "all" ? "集約" : "集約（" + scope + "）";
-      openPrint("施設予約抽選 " + label,
-        "印刷用_施設予約抽選_" + label + "_" + stamp() + ".html", summaryPrintHtml(scope));
-    };
-  });
-  // 集約タブの直接編集（微調整）。施設側には書き戻さず、集約側だけに持つ。
-  // 施設側の現在の値と同じに戻したら微調整として扱わない（自動追随に戻る）。
-  document.querySelectorAll("[data-sum-heading]").forEach(function(inp){
-    inp.addEventListener("input", function(){
-      var f = state.facilities.filter(function(x){ return x.id === inp.getAttribute("data-sum-heading"); })[0];
-      if(!f) return;
-      if(inp.value === f.heading) delete f.sumHeading;
-      else f.sumHeading = inp.value;
-      markUnprinted(f); save();
-    });
-    inp.addEventListener("change", function(){ render(); });
-  });
-  document.querySelectorAll("[data-sum-field]").forEach(function(inp){
-    inp.addEventListener("input", function(){
-      var f = state.facilities.filter(function(x){ return x.id === inp.getAttribute("data-sum-fac"); })[0];
-      if(!f) return;
-      var a = f.applicants.filter(function(x){ return x.id === inp.getAttribute("data-sum-app"); })[0];
-      if(!a) return;
-      var field = inp.getAttribute("data-sum-field");
-      var noOrder = f.applicants.slice().sort(function(x,y){ return Number(x.no)-Number(y.no); });
-      var idx = noOrder.indexOf(a);
-      if(inp.value === sumLiveValue(f, a, field, idx)){
-        if(a.sum) delete a.sum[field];
-        if(field === "resultOverride") a.resultOverride = "";
-      }else{
-        if(!a.sum) a.sum = {};
-        a.sum[field] = inp.value;
-      }
-      markUnprinted(f);
-      save();
-    });
-    inp.addEventListener("change", function(){ render(); });
-  });
-  var sumExportBtn = $("btnSumExport");
-  if(sumExportBtn) sumExportBtn.onclick = function(){ exportXlsx(true); };
-  var sumResetBtn = $("btnSumReset");
-  if(sumResetBtn) sumResetBtn.onclick = async function(){
-    var ok = await modal({
-      title: "集約の微調整をリセットしますか？",
-      msg: "集約側で微調整した項目をすべて消して、各施設の現在の内容を順に並べた状態に戻します。\n施設側の入力は変わりません。",
-      okLabel: "リセットする"
-    });
-    if(!ok) return;
-    state.facilities.forEach(function(f){
-      var had = f.sumHeading !== undefined ||
-        f.applicants.some(function(a){ return a.sum || a.resultOverride; });
-      delete f.sumHeading;
-      f.applicants.forEach(function(a){ delete a.sum; a.resultOverride = ""; });
-      if(had) markUnprinted(f);
-    });
-    save(); render();
-    toast("集約の微調整をリセットしました");
-  };
-  if(state.view !== "facility") return;
   var fac = activeFac();
   if(!fac) return;
-
   var ordered = orderedFacilities();
   var pos = ordered.indexOf(fac);
   function goFac(target){
     if(!target) return;
     state.activeId = target.id;
-    state.view = "facility";
     save(); render();
     window.scrollTo(0, 0);
   }
@@ -1605,24 +1738,42 @@ function bindMain(){
   if(noneBtn) noneBtn.onclick = async function(){
     var ok = await modal({
       title: "抽選なしにしますか？",
-      msg: fac.sheetName + " を「抽選なし（重複なし）」として確定します。\n申込が1件以下、または希望日が重複していない場合に使います。",
+      msg: fac.sheetName + " を抽選なしとして確定します。\n申込が1件以下、または日程が重複していない場合に使います。",
       okLabel: "抽選なしにする"
     });
     if(!ok) return;
-    fac.status = "none"; fac.noneReason = "手動で抽選なしにしました"; markUnprinted(fac);
+    // 「重複なし」を入れるかどうかは利用者が選ぶ（自動では入れない）
+    var withLabel = await modal({
+      title: "「重複なし」と入れますか？",
+      msg: "抽選結果のセルを申込者全行分つなげて（結合して）、「重複なし」と表示できます。\n" +
+        "入れない場合は抽選結果は空欄になります。あとから切り替えることもできます。",
+      okLabel: "重複なしと入れる",
+      cancelLabel: "入れない"
+    });
+    fac.status = "none"; fac.noneLabel = !!withLabel;
+    fac.noneReason = "手動で抽選なしにしました"; markUnprinted(fac);
     fac.applicants.forEach(function(a){
-      a.rand = null; a.rank = null; a.resultOverride = "";
+      a.rand = null; a.rank = null;
       if(isCancelled(a)){
-        a.cancelled = true;
+        a.cancelled = true; a.date = "キャンセル";
         if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
       }else a.resultText = "";
-      if(a.sum) delete a.sum.resultOverride;
     });
     var d = new Date();
     fac.confirmedAt = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() +
       " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
     save(); render();
-    toast(fac.sheetName + " を抽選なしにしました");
+    toast(fac.sheetName + " を抽選なしにしました" +
+      (fac.noneLabel ? "（抽選結果に「重複なし」と表示）" : "（抽選結果は空欄）"));
+  };
+  var noneLabelBtn = $("btnNoneLabel");
+  if(noneLabelBtn) noneLabelBtn.onclick = function(){
+    fac.noneLabel = fac.noneLabel === false;
+    markUnprinted(fac);
+    save(); render();
+    toast(fac.noneLabel
+      ? "抽選結果に「重複なし」と表示します"
+      : "「重複なし」を入れず、抽選結果は空欄にします");
   };
   var unlockBtn = $("btnUnlock");
   if(unlockBtn) unlockBtn.onclick = async function(){
@@ -1660,52 +1811,196 @@ function bindMain(){
     if(!chkPrinted.checked) fac.printedAt = "";
     save(); render();
   });
-  var addApp = $("btnAddApp");
-  if(addApp) addApp.onclick = function(){
-    var maxNo = fac.applicants.reduce(function(m,a){ return Math.max(m, Number(a.no) || 0); }, 0);
-    markUnprinted(fac);
-    fac.applicants.push({ id: uid(), no: String(maxNo + 1), name: "", rand: null, rank: null,
-      resultText: "", cancelled: false, date: "", g: "", h: "", wishes: ["","","","",""] });
-    save(); render();
-    var inputs = document.querySelectorAll('input[data-field="name"]');
-    if(inputs.length) inputs[inputs.length - 1].focus();
-  };
-  // 表内編集
+  // 表内編集。入力のたびに画面全体を作り直すと、次に押した入力欄や
+  // ボタンへのクリックが消えてしまうため、和暦表示と重複警告だけを
+  // その場で更新する。
+  function refreshDupDom(){
+    var dups = dupIds(fac);
+    document.querySelectorAll("[data-row]").forEach(function(row){
+      row.classList.toggle("dup", !!dups[row.getAttribute("data-row")]);
+    });
+    var alertEl = $("dupAlert");
+    if(alertEl){
+      var n = Object.keys(dups).length;
+      alertEl.style.display = n ? "" : "none";
+      alertEl.textContent = "⚠ 確定日と区分が重複している申込が " + n +
+        " 件あります（赤い行）。日程を確認してください。";
+    }
+  }
   document.querySelectorAll("[data-row]").forEach(function(tr){
     var appId = tr.getAttribute("data-row");
     var appObj = fac.applicants.filter(function(a){ return a.id === appId; })[0];
     if(!appObj) return;
+    function focusAfterRender(selector){
+      setTimeout(function(){
+        var el = tr.querySelector(selector);
+        if(el){ el.focus(); if(el.select) el.select(); }
+      }, 0);
+    }
+    function refreshDateDom(){
+      var startInp = tr.querySelector('[data-date-part="start"]');
+      var endInp = tr.querySelector('[data-date-part="end"]');
+      if(startInp) startInp.value = isoToWestern(appObj.dateStart);
+      if(endInp) endInp.value = isoToWestern(appObj.dateEnd);
+      var startPicker = tr.querySelector('[data-date-picker="start"]');
+      var endPicker = tr.querySelector('[data-date-picker="end"]');
+      if(startPicker) startPicker.value = appObj.dateStart || "";
+      if(endPicker) endPicker.value = appObj.dateEnd || "";
+      var preview = datePreviewText(fac, appObj);
+      var previewEl = tr.querySelector(".date-preview");
+      if(preview && !previewEl){
+        previewEl = document.createElement("div");
+        var quick = tr.querySelector("td.date .quick");
+        if(quick) quick.parentNode.insertBefore(previewEl, quick);
+      }
+      if(previewEl){
+        previewEl.className = "date-preview" +
+          ((isCancelled(appObj) || dateStatusText(appObj)) ? " status" : "");
+        previewEl.textContent = preview;
+        previewEl.style.display = preview ? "" : "none";
+      }
+      var endCell = tr.querySelector("td.gallery-end");
+      if(endCell) endCell.textContent = galleryEndText(fac, appObj);
+      refreshDupDom();
+    }
+    // 確定日（初日・最終日）: 西暦の直接入力／カレンダー選択 → 和暦表示
+    function applyDatePart(part, iso, rawText, advance){
+      if(String(rawText || "").trim() && !iso){
+        toast("日付を読み取れませんでした。2027/5/2 のように西暦で入力してください");
+        refreshDateDom(); // 入力前の日付に戻す
+        return;
+      }
+      if(part === "start"){
+        appObj.dateStart = iso;
+        if(isGalleryFac(fac)) appObj.dateEnd = iso ? addDaysIso(iso, 6) : "";
+        else if(!iso) appObj.dateEnd = "";
+        else if(appObj.dateEnd && appObj.dateEnd < iso){
+          appObj.dateEnd = "";
+          toast("最終日が初日より前になったため、最終日を空にしました");
+        }
+      }else{
+        if(iso && !appObj.dateStart){
+          appObj.dateStart = iso; appObj.dateEnd = "";
+        }else if(iso && iso < appObj.dateStart){
+          toast("最終日は初日以降の日付にしてください");
+          refreshDateDom();
+          return;
+        }else appObj.dateEnd = iso;
+      }
+      appObj.dateEdited = true;
+      appObj.date = formatDateRange(appObj.dateStart, appObj.dateEnd);
+      markUnprinted(fac);
+      save(); refreshDateDom(); // 和暦表示・重複警告をその場で更新
+      if(advance)
+        focusAfterRender(part === "start" && !isGalleryFac(fac)
+          ? '[data-date-part="end"]' : '[data-kubun-part="start"]');
+    }
+    tr.querySelectorAll("[data-date-part]").forEach(function(inp){
+      var advance = false;
+      inp.addEventListener("keydown", function(e){
+        advance = e.key === "Tab" || e.key === "Enter";
+        if(e.key === "Enter"){ e.preventDefault(); inp.blur(); }
+      });
+      inp.addEventListener("change", function(){
+        var raw = inp.value;
+        applyDatePart(inp.getAttribute("data-date-part"),
+          parseDateInput(raw), raw, advance);
+        advance = false;
+      });
+    });
+    tr.querySelectorAll("[data-cal]").forEach(function(btn){
+      btn.onclick = function(){
+        var part = btn.getAttribute("data-cal");
+        var picker = tr.querySelector('[data-date-picker="' + part + '"]');
+        if(!picker) return;
+        if(!picker.value){
+          var now = new Date();
+          picker.value = isoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        }
+        try{
+          if(picker.showPicker) picker.showPicker();
+          else picker.click();
+        }catch(e){ picker.click(); }
+      };
+    });
+    tr.querySelectorAll("[data-date-picker]").forEach(function(picker){
+      picker.addEventListener("change", function(){
+        applyDatePart(picker.getAttribute("data-date-picker"),
+          picker.value, picker.value, false);
+      });
+    });
+    // 区分（初日・最終日）
+    tr.querySelectorAll("[data-kubun-part]").forEach(function(inp){
+      var advance = false;
+      inp.addEventListener("keydown", function(e){
+        advance = e.key === "Tab" || e.key === "Enter";
+        if(e.key === "Enter"){ e.preventDefault(); inp.blur(); }
+      });
+      inp.addEventListener("input", function(){
+        if(inp.getAttribute("data-kubun-part") === "start")
+          appObj.kubunStart = inp.value;
+        else appObj.kubunEnd = inp.value;
+        appObj.kubunEdited = true;
+        var field = kubunField(fac);
+        if(field) appObj[field] = joinKubun(appObj.kubunStart, appObj.kubunEnd);
+        markUnprinted(fac);
+        save();
+      });
+      inp.addEventListener("change", function(){
+        // 初日が空で最終日だけ入れた場合は、初日の区分として扱う
+        if(!String(appObj.kubunStart || "").trim() &&
+           String(appObj.kubunEnd || "").trim()){
+          appObj.kubunStart = appObj.kubunEnd; appObj.kubunEnd = "";
+          var field = kubunField(fac);
+          if(field) appObj[field] = joinKubun(appObj.kubunStart, appObj.kubunEnd);
+          var startInp = tr.querySelector('[data-kubun-part="start"]');
+          var endInp = tr.querySelector('[data-kubun-part="end"]');
+          if(startInp) startInp.value = appObj.kubunStart;
+          if(endInp) endInp.value = appObj.kubunEnd;
+          save();
+        }
+        refreshDupDom();
+        if(advance && inp.getAttribute("data-kubun-part") === "start")
+          focusAfterRender('[data-kubun-part="end"]');
+        advance = false;
+      });
+    });
+    // 団体名・施設名・同時利用（自由入力）
     tr.querySelectorAll("[data-field]").forEach(function(inp){
       inp.addEventListener("input", function(){
         appObj[inp.getAttribute("data-field")] = inp.value;
+        if(inp.getAttribute("data-field") === "name"){
+          inp.style.height = "auto";
+          inp.style.height = inp.scrollHeight + "px";
+        }
         markUnprinted(fac);
         save();
       });
       inp.addEventListener("change", function(){
         var field = inp.getAttribute("data-field");
-        // 「キャンセル」「辞退」等と入力されたら抽選対象外にする（確定後は順位を変えない）
-        if(!isCancelled(appObj) && (field === "date" || field === "name" || field === "g" || field === "h") &&
-           CANCEL_RE.test(inp.value || "")){
-          if(fac.status === "confirmed" || fac.status === "none") appObj.cancelled = false;
+        var lockedFac = fac.status === "confirmed" || fac.status === "none";
+        if(field === "name" && !isCancelled(appObj) && CANCEL_RE.test(inp.value || "")){
+          if(lockedFac) appObj.cancelled = false;
           else{
             setCancelled(fac, appObj, true);
             toast("受付番号 " + appObj.no + " をキャンセル（抽選対象外）にしました。行は残ります");
           }
           save();
         }
-        render(); // 重複警告を更新
+        if(field === "name" && isCancelled(appObj)) render();
+        else refreshDupDom();
       });
     });
     tr.querySelectorAll("[data-quick]").forEach(function(btn){
       btn.onclick = function(){
         appObj.date = btn.getAttribute("data-quick");
+        appObj.dateEdited = true;
         // 「辞退」は確定日の表示だけ。抽選対象外にするのは「キャンセル」ボタン
         if(appObj.date === "辞退"){
           if(isCancelled(appObj)) appObj.resultText = "辞退";
           else appObj.cancelled = false;
         }
         markUnprinted(fac);
-        if(appObj.date) { /* 落選・辞退時は区分等は残す（手動で消せる） */ }
         save(); render();
       };
     });
@@ -1719,45 +2014,6 @@ function bindMain(){
         : "受付番号 " + appObj.no + " を抽選対象に戻しました" +
           (fac.applicants.some(function(x){ return x.rank != null; }) ? "。抽選し直すと順位に入ります" : ""));
     };
-    var wishToggle = tr.querySelector("[data-wish-toggle]");
-    if(wishToggle) wishToggle.onclick = function(){
-      expandedWishes[appId] = !expandedWishes[appId];
-      render();
-    };
-    var del = tr.querySelector("[data-del]");
-    if(del) del.onclick = async function(){
-      var ok = await modal({
-        title: "申込者を削除しますか？",
-        msg: "受付番号 " + appObj.no + "「" + (appObj.name || "（名前なし）") + "」を削除します。",
-        okLabel: "削除する"
-      });
-      if(!ok) return;
-      fac.applicants = fac.applicants.filter(function(a){ return a.id !== appId; });
-      markUnprinted(fac);
-      save(); render();
-    };
-  });
-  // 第1〜第5希望（メモ）
-  document.querySelectorAll("[data-wish-row]").forEach(function(tr){
-    var appId = tr.getAttribute("data-wish-row");
-    var appObj = fac.applicants.filter(function(a){ return a.id === appId; })[0];
-    if(!appObj) return;
-    tr.querySelectorAll("[data-wish]").forEach(function(inp){
-      inp.addEventListener("input", function(){
-        wishesOf(appObj)[Number(inp.getAttribute("data-wish"))] = inp.value;
-        save();
-      });
-    });
-    tr.querySelectorAll("[data-wish-apply]").forEach(function(btn){
-      btn.onclick = function(){
-        var w = wishesOf(appObj)[Number(btn.getAttribute("data-wish-apply"))];
-        if(!String(w || "").trim()){ toast("この希望は未入力です"); return; }
-        appObj.date = String(w).trim();
-        markUnprinted(fac);
-        save(); render();
-        toast("第" + (Number(btn.getAttribute("data-wish-apply")) + 1) + "希望を確定日に反映しました");
-      };
-    });
   });
 }
 
@@ -1770,17 +2026,14 @@ function draw(fac){
   // 暗号乱数で公平に
   fac.applicants.forEach(function(a){
     if(isCancelled(a)){
-      a.cancelled = true; a.rand = null; a.rank = null;
+      a.cancelled = true; a.rand = null; a.rank = null; a.date = "キャンセル";
       if(!CANCEL_RE.test(a.resultText || "")) a.resultText = cancelLabel(a);
-      a.resultOverride = "";
-      if(a.sum) delete a.sum.resultOverride;
       return;
     }
     var buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
     a.rand = buf[0] / 4294967296;
-    a.resultText = ""; a.resultOverride = "";
-    if(a.sum) delete a.sum.resultOverride; // 抽選結果の微調整は新しい順位に追随させる
+    a.resultText = "";
   });
   var order = eligible.slice().sort(function(a,b){ return a.rand - b.rand; });
   order.forEach(function(a, i){ a.rank = i + 1; });
@@ -1804,22 +2057,6 @@ function draw(fac){
       render();
     }
   }, 55);
-}
-
-async function addFacilityFlow(){
-  var name = await modal({
-    title: "施設を追加", msg: "施設名を入力してください。", input: true,
-    placeholder: "例）第1会議室", okLabel: "追加する"
-  });
-  if(name == null || !String(name).trim()) return;
-  var fac = { id: uid(), group: "手動追加", sheetName: String(name).trim(),
-    heading: "■" + String(name).trim(), gLabel: "区分", hLabel: "同時利用",
-    status: "pending", confirmedAt: "", printed: false, printedAt: "",
-    colWidths: [3.25,9,18.125,14.375,17.375,26.5,13,13], printScale: 75, applicants: [] };
-  state.facilities.push(fac);
-  state.activeId = fac.id;
-  state.view = "facility";
-  save(); render();
 }
 
 /* ---------- Excel 読み込み ---------- */
@@ -1854,6 +2091,7 @@ async function handleFiles(fileList){
         state.facilities = state.facilities.filter(function(f){ return f.group !== parsed.group; });
       }
       state.facilities = state.facilities.concat(parsed.facilities);
+      originalFiles[parsed.group] = { name: files[i].name, buf: buf }; // 結果の書き戻し用に保持
       var total = parsed.facilities.reduce(function(s,f){ return s + f.applicants.length; }, 0);
       var noneCount = parsed.facilities.filter(function(f){ return f.status === "none"; }).length;
       messages.push(parsed.group + "：" + parsed.facilities.length + "施設・申込" + total + "件を読み込みました" +
@@ -1865,13 +2103,12 @@ async function handleFiles(fileList){
   if(state.facilities.length && !activeFac()) state.activeId = orderedFacilities()[0].id;
   if(state.facilities.length && !state.facilities.some(function(f){ return f.id === state.activeId; }))
     state.activeId = orderedFacilities()[0].id;
-  state.view = "facility";
   save(); render();
   toast(messages.join("／"));
 }
 
 /* ============================================================
-   書き出し（CSV / Excel）
+   ダウンロード／ZIP生成（元のExcelへの書き戻しで使う）
    ============================================================ */
 function download(blob, filename){
   var a = document.createElement("a");
@@ -1885,31 +2122,7 @@ function stamp(){
   var d = new Date();
   return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate());
 }
-function exportCsv(){
-  var rows = [["区分（本館/別館）","施設","見出し","受付番号","団体名/氏名","順位決め数値","抽選結果","確定日","G列項目","G列","H列項目","H列","状態","印刷済","第1希望","第2希望","第3希望","第4希望","第5希望","抽選対象"]];
-  orderedFacilities().forEach(function(fac){
-    var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
-    if(!noOrder.length)
-      rows.push([fac.group, fac.sheetName, fac.heading, "", "（申込なし）", "", "", "", fac.gLabel, "", fac.hLabel, "", fac.status, fac.printed ? "印刷済" : "未印刷", "", "", "", "", "", ""]);
-    noOrder.forEach(function(a, idx){
-      rows.push([fac.group, fac.sheetName, fac.heading, a.no, a.name,
-        a.rand != null ? a.rand : "", resultLabelRaw(fac, a, idx), a.date,
-        fac.gLabel, a.g, fac.hLabel, a.h, fac.status, fac.printed ? "印刷済" : "未印刷"]
-        .concat(wishesOf(a), isCancelled(a) ? "キャンセル（抽選対象外）" : "対象"));
-    });
-  });
-  var csv = rows.map(function(r){
-    return r.map(function(v){
-      var s = String(v == null ? "" : v);
-      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    }).join(",");
-  }).join("\r\n");
-  download(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
-    "施設予約抽選結果_" + stamp() + ".csv");
-  toast("CSVを書き出しました");
-}
-
-/* --- XLSX 書き出し（ZIP無圧縮＋インライン文字列） --- */
+/* --- ZIP生成（無圧縮） --- */
 var CRC_TABLE = null;
 function crc32(bytes){
   if(!CRC_TABLE){
@@ -1924,7 +2137,7 @@ function crc32(bytes){
   for(var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
   return (crc ^ 0xFFFFFFFF) >>> 0;
 }
-function zipStore(files){
+function zipStore(files, mimeType){
   var enc = new TextEncoder();
   var chunks = [], central = [], offset = 0;
   var now = new Date();
@@ -1970,12 +2183,7 @@ function zipStore(files){
   end.setUint32(12, cdSize, true);
   end.setUint32(16, offset, true);
   return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]),
-    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-}
-function xmlEsc(s){
-  return String(s == null ? "" : s)
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
-    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    { type: mimeType || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 function colName(i){
   var s = "";
@@ -1983,183 +2191,642 @@ function colName(i){
   while(i > 0){ var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
   return s;
 }
-function sheetXml(rows, widths, freezeRows){
-  var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
-  if(freezeRows) // 100行でも見出しが見えるよう上部を固定する
-    xml += '<sheetViews><sheetView workbookViewId="0">' +
-      '<pane ySplit="' + freezeRows + '" topLeftCell="A' + (freezeRows + 1) +
-      '" activePane="bottomLeft" state="frozen"/>' +
-      '<selection pane="bottomLeft" activeCell="A' + (freezeRows + 1) +
-      '" sqref="A' + (freezeRows + 1) + '"/></sheetView></sheetViews>';
-  if(widths){
-    xml += "<cols>" + widths.map(function(w,i){
-      return '<col min="' + (i+1) + '" max="' + (i+1) + '" width="' + w + '" customWidth="1"/>';
-    }).join("") + "</cols>";
-  }
-  xml += "<sheetData>";
-  rows.forEach(function(row, r){
-    xml += '<row r="' + (r + 1) + '">';
-    row.forEach(function(cell, c){
-      if(cell == null || cell === "") return;
-      var ref = colName(c) + (r + 1);
-      var style = cell && cell.s ? ' s="' + cell.s + '"' : "";
-      var v = cell && cell.v !== undefined ? cell.v : cell;
-      if(typeof v === "number")
-        xml += '<c r="' + ref + '"' + style + '><v>' + v + '</v></c>';
-      else
-        xml += '<c r="' + ref + '" t="inlineStr"' + style + '><is><t xml:space="preserve">' +
-          xmlEsc(v) + '</t></is></c>';
-    });
-    xml += "</row>";
-  });
-  xml += "</sheetData>" +
-    '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
-    '<pageSetup paperSize="9" orientation="portrait" scale="72"/>' +
-    "</worksheet>";
-  return xml;
+
+/* ============================================================
+   元のExcelに結果を書き戻して出力
+   読み込んだ元ファイル（本館用・別館用それぞれ）を保持し、
+   各施設シートの該当行に 順位決め数値・抽選結果・確定日
+   （キャンセルは「キャンセル」）・区分/施設名・同時利用 を
+   書き戻す。元の書式・列幅・シート構成・他シートはそのまま
+   残す。元のExcelが .xlsm（マクロ付き）の場合は
+   xl/vbaProject.bin などのマクロ部分・Content_Types・
+   リレーションを保持したまま .xlsm で出力し（Excelで開いて
+   マクロが有効になる状態を保つ）、.xlsx の場合は .xlsx で
+   出力する。セルを書き換えて古くなる calcChain だけは外す
+   （Excelが開いた時に作り直す）。集約シートは、数式のセルは
+   そのまま（開いた時に再計算）・値のセルは結果で更新する。
+   ============================================================ */
+function serializeXml(doc){
+  var text = new XMLSerializer().serializeToString(doc);
+  if(text.indexOf("<?xml") !== 0)
+    text = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + text;
+  return text;
 }
-function exportXlsx(onlySummary){
-  var sheets = []; // {name, rows, widths}
-  var ordered = orderedFacilities();
-  var groups = [];
-  ordered.forEach(function(f){ if(groups.indexOf(f.group) < 0) groups.push(f.group); });
-  // 集約シート（本館・別館ごと、元Excelの集約シート形式）
-  groups.forEach(function(g){
-    var sumRows = [
-      [{ v: g + "施設の施設予約抽選　抽選結果", s: 1 }, "", "", "", "", "", { v: todayWareki(), s: 1 }],
-      []
-    ];
-    ordered.filter(function(f){ return f.group === g; }).forEach(function(fac){
-      var suffix = fac.applicants.length === 0 ? "：申込なし" : "";
-      sumRows.push(["", { v: sumHeading(fac) + suffix, s: 2 }]);
-      if(fac.applicants.length){
-        var head = ["", "受付番号", "団体名/氏名", "確定日"];
-        if(fac.gLabel) head.push(fac.gLabel);
-        if(fac.hLabel) head.push(fac.hLabel);
-        head.push("抽選結果");
-        sumRows.push(head.map(function(h){ return h ? { v: h, s: 3 } : ""; }));
-        var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
-        noOrder.forEach(function(a, idx){
-          // 微調整していない項目は施設側の現在の値そのまま（順にコピーした状態）
-          var no = sumValue(fac, a, "no", idx);
-          var res = sumValue(fac, a, "resultOverride", idx);
-          var row = ["",
-            { v: no !== "" && !isNaN(Number(no)) ? Number(no) : no, s: 3 },
-            { v: sumValue(fac, a, "name", idx), s: 4 },
-            { v: sumValue(fac, a, "date", idx), s: 3 }];
-          if(fac.gLabel) row.push({ v: sumValue(fac, a, "g", idx), s: 3 });
-          if(fac.hLabel) row.push({ v: sumValue(fac, a, "h", idx), s: 3 });
-          row.push({ v: res !== "" && !isNaN(Number(res)) ? Number(res) : res, s: 3 });
-          sumRows.push(row);
-        });
-      }
-      sumRows.push([]);
-    });
-    // 集約シートは施設が縦に並ぶため、繰り返すのは1行目のタイトルだけ
-    // （施設見出し・列見出しは各施設の位置にあるものを使う）
-    sheets.push({ name: g, rows: sumRows, freezeRows: 2, printTitleRows: "1:1",
-      widths: [3.25, 11, 34, 28, 18, 24, 14] });
+function sheetCellMap(doc, shared){
+  var grid = {};
+  els(doc, "c").forEach(function(c){
+    var ref = c.getAttribute("r") || "";
+    var rowM = /(\d+)$/.exec(ref);
+    if(!rowM) return;
+    var row = parseInt(rowM[1], 10), col = colIndex(ref);
+    var t = c.getAttribute("t") || "n";
+    var vEl = els(c, "v")[0];
+    var raw = vEl ? vEl.textContent : null;
+    var val = null;
+    if(t === "s" && raw !== null) val = shared[parseInt(raw, 10)] != null ? shared[parseInt(raw, 10)] : "";
+    else if(t === "inlineStr"){ var isEl = els(c, "is")[0]; val = isEl ? textOfSharedItem(isEl) : ""; }
+    else val = raw;
+    if(!grid[row]) grid[row] = {};
+    grid[row][col] = { v: val, t: t, el: c };
   });
-  // 施設ごとシート（元のExcelと同じ並び B〜H列＋第1〜第5希望 I〜M列）
-  if(!onlySummary) ordered.forEach(function(fac){
-    var rows = [];
-    rows.push(["", { v: fac.heading, s: 2 }]);
-    rows.push(["", "受付番号", "団体名/氏名", "順位決め数値", "抽選結果", "確定日",
-      fac.gLabel || "", fac.hLabel || "",
-      "第1希望", "第2希望", "第3希望", "第4希望", "第5希望"]
-      .map(function(h){ return h ? { v: h, s: 1 } : ""; }));
-    var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no)-Number(b.no); });
-    noOrder.forEach(function(a, idx){
-      var res = resultLabelRaw(fac, a, idx);
-      rows.push(["", isNaN(Number(a.no)) ? a.no : Number(a.no), a.name,
-        a.rand != null ? a.rand : "",
-        res !== "" && !isNaN(Number(res)) ? Number(res) : res,
-        a.date, a.g, a.h].concat(wishesOf(a)));
-    });
-    sheets.push({ name: fac.sheetName, rows: rows, freezeRows: 2, printTitleRows: "1:2",
-      widths: [3, 11, 30, 16, 11, 24, 16, 24, 22, 22, 22, 22, 22] });
+  return grid;
+}
+function setSheetCell(doc, row, col, value, onlyIfNoFormula){
+  var ns = doc.documentElement.namespaceURI;
+  var sheetData = els(doc, "sheetData")[0];
+  if(!sheetData) return false;
+  var rowEl = null;
+  els(sheetData, "row").forEach(function(r){
+    if(parseInt(r.getAttribute("r"), 10) === row) rowEl = r;
   });
-  // シート名をExcel仕様に合わせる
+  if(!rowEl){
+    rowEl = doc.createElementNS(ns, "row");
+    rowEl.setAttribute("r", String(row));
+    var before = null;
+    els(sheetData, "row").forEach(function(r){
+      if(!before && parseInt(r.getAttribute("r"), 10) > row) before = r;
+    });
+    sheetData.insertBefore(rowEl, before);
+  }
+  var ref = colName(col) + row;
+  var cell = null;
+  els(rowEl, "c").forEach(function(c){ if(c.getAttribute("r") === ref) cell = c; });
+  if(cell && onlyIfNoFormula && els(cell, "f").length) return false; // 数式セルは触らない
+  if(!cell){
+    cell = doc.createElementNS(ns, "c");
+    cell.setAttribute("r", ref);
+    var beforeC = null;
+    els(rowEl, "c").forEach(function(c){
+      if(!beforeC && colIndex(c.getAttribute("r")) > col) beforeC = c;
+    });
+    rowEl.insertBefore(cell, beforeC);
+  }
+  while(cell.firstChild) cell.removeChild(cell.firstChild); // 書式(s属性)は残す
+  if(value === null || value === undefined || value === ""){
+    cell.removeAttribute("t");
+    return true;
+  }
+  if(typeof value === "object" && value.num !== undefined){
+    cell.removeAttribute("t");
+    var v = doc.createElementNS(ns, "v");
+    v.textContent = String(value.num);
+    cell.appendChild(v);
+    return true;
+  }
+  cell.setAttribute("t", "inlineStr");
+  var is = doc.createElementNS(ns, "is");
+  var t = doc.createElementNS(ns, "t");
+  t.setAttribute("xml:space", "preserve");
+  t.textContent = String(value);
+  is.appendChild(t);
+  cell.appendChild(is);
+  return true;
+}
+/* 指定した列・行範囲にかかる縦結合だけを外す
+   （集約シートでは他の施設の「重複なし」結合を巻き込まないため範囲で見る） */
+function removeColumnMerges(doc, col, firstRow, lastRow){
+  var merges = els(doc, "mergeCells")[0];
+  if(!merges) return;
+  els(merges, "mergeCell").forEach(function(mc){
+    var m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(mc.getAttribute("ref") || "");
+    if(m && colIndex(m[1]) === col && colIndex(m[3]) === col &&
+       parseInt(m[4], 10) >= firstRow && parseInt(m[2], 10) <= lastRow)
+      merges.removeChild(mc);
+  });
+  var left = els(merges, "mergeCell").length;
+  if(left) merges.setAttribute("count", String(left));
+  else merges.parentNode.removeChild(merges);
+}
+/* 「重複なし」の結合を作る（元Excelと同じく、抽選結果列を申込者全行分
+   縦につなげ、先頭のセルに「重複なし」と入れる形） */
+function setColumnMerge(doc, col, firstRow, lastRow){
+  if(lastRow <= firstRow) return;
+  var ns = doc.documentElement.namespaceURI;
+  var merges = els(doc, "mergeCells")[0];
+  if(!merges){
+    merges = doc.createElementNS(ns, "mergeCells");
+    // シートXMLの要素順（sheetData の後、pageMargins などの前）を守って入れる
+    var afterMerge = ["phoneticPr","conditionalFormatting","dataValidations",
+      "hyperlinks","printOptions","pageMargins","pageSetup","headerFooter",
+      "rowBreaks","colBreaks","extLst"];
+    var beforeEl = null;
+    for(var i = 0; i < doc.documentElement.childNodes.length && !beforeEl; i++){
+      var child = doc.documentElement.childNodes[i];
+      if(child.nodeType === 1 && afterMerge.indexOf(child.localName) >= 0)
+        beforeEl = child;
+    }
+    doc.documentElement.insertBefore(merges, beforeEl);
+  }
+  var mc = doc.createElementNS(ns, "mergeCell");
+  mc.setAttribute("ref", colName(col) + firstRow + ":" + colName(col) + lastRow);
+  merges.appendChild(mc);
+  merges.setAttribute("count", String(els(merges, "mergeCell").length));
+}
+function dateStyleIndexes(stylesDoc){
+  var set = {};
+  if(!stylesDoc) return set;
+  var custom = {};
+  els(stylesDoc, "numFmt").forEach(function(nf){
+    custom[nf.getAttribute("numFmtId")] = nf.getAttribute("formatCode") || "";
+  });
+  var builtinDate = {14:1,15:1,16:1,17:1,18:1,19:1,20:1,21:1,22:1,27:1,28:1,29:1,
+    30:1,31:1,32:1,33:1,34:1,35:1,36:1,45:1,46:1,47:1,50:1,57:1};
+  var xfs = els(stylesDoc, "cellXfs")[0];
+  if(!xfs) return set;
+  els(xfs, "xf").forEach(function(xf, i){
+    var id = xf.getAttribute("numFmtId") || "0";
+    if(builtinDate[id]){ set[i] = true; return; }
+    var code = (custom[id] || "").replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "");
+    if(/[ymd]/i.test(code) || /[年月日]/.test(code)) set[i] = true;
+  });
+  return set;
+}
+function dateCellValue(text, existingCell, dateStyles){
+  // 元セルが日付書式で、確定日が単日表記なら日付の数値として戻す
+  // （集約シートの数式がそのまま日付として扱える）。それ以外は文字のまま。
+  var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})(（.）)?$/.exec(String(text || "").trim());
+  if(m && existingCell){
+    var s = existingCell.el.getAttribute("s");
+    if(s !== null && dateStyles[Number(s)])
+      return { num: Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 + 25569 };
+  }
+  return text;
+}
+
+
+/* 数式が無いセルにだけ数式を入れる（書式は残す）。
+   ギャラリーのG列は行によって数式が消えていることがあるため、
+   無い行だけ IF(F="","",F+6) を戻し、ある行は一切触らない。 */
+function setSheetFormulaIfMissing(doc, row, col, formula, styleFromCell){
+  var ns = doc.documentElement.namespaceURI;
+  var sheetData = els(doc, "sheetData")[0];
+  if(!sheetData) return false;
+  var rowEl = null;
+  els(sheetData, "row").forEach(function(r){
+    if(parseInt(r.getAttribute("r"), 10) === row) rowEl = r;
+  });
+  if(!rowEl) return false;
+  var ref = colName(col) + row;
+  var cell = null;
+  els(rowEl, "c").forEach(function(c){ if(c.getAttribute("r") === ref) cell = c; });
+  if(cell && els(cell, "f").length) return false; // 既存の数式は触らない
+  if(!cell){
+    cell = doc.createElementNS(ns, "c");
+    cell.setAttribute("r", ref);
+    if(styleFromCell && styleFromCell.el.getAttribute("s") !== null)
+      cell.setAttribute("s", styleFromCell.el.getAttribute("s"));
+    var beforeC = null;
+    els(rowEl, "c").forEach(function(c){
+      if(!beforeC && colIndex(c.getAttribute("r")) > col) beforeC = c;
+    });
+    rowEl.insertBefore(cell, beforeC);
+  }
+  while(cell.firstChild) cell.removeChild(cell.firstChild);
+  cell.removeAttribute("t");
+  var f = doc.createElementNS(ns, "f");
+  f.textContent = formula;
+  cell.appendChild(f);
+  return true;
+}
+function isoToExcelSerial(iso){
+  var p = isoParts(iso);
+  return p ? Date.UTC(p.y, p.m - 1, p.d) / 86400000 + 25569 : null;
+}
+function cellHasDateStyle(existingCell, dateStyles){
+  if(!existingCell) return false;
+  var st = existingCell.el.getAttribute("s");
+  return st !== null && !!dateStyles[Number(st)];
+}
+/* 確定日の書き戻し値。
+   ・美術ギャラリー: F列に初日の日付値を入れるだけ。G列の
+     IF(F="","",F+6) 数式は触らない（集約マクロの参照場所を変えない）。
+     キャンセル・辞退・落選はF列を空にする（文字を入れるとG列が
+     エラーになるため。キャンセルは抽選結果列に表示される）。
+   ・他施設: 書き換えていない確定日は元の文字列のまま。
+     書き換えた連続利用は「令和○年○月○日(●)～△日(▲)」の文字、
+     単日は元の日付書式で和暦表示される日付値で戻す。 */
+function dateWriteValue(fac, a, existingCell, dateStyles, forSummary){
+  var gallery = isGalleryFac(fac);
+  var status = isCancelled(a) ? "キャンセル" : dateStatusText(a);
+  if(status) return gallery && !forSummary ? null : status;
+  if(gallery){
+    if(a.dateStart){
+      if(forSummary && !cellHasDateStyle(existingCell, dateStyles))
+        return formatWarekiIso(a.dateStart);
+      return { num: isoToExcelSerial(a.dateStart) };
+    }
+    return a.dateEdited ? null : (String(a.dateOriginal || a.date || "") || null);
+  }
+  if(!a.dateEdited)
+    return dateCellValue(a.dateOriginal || a.date, existingCell, dateStyles) || null;
+  if(!a.dateStart) return null;
+  if(a.dateEnd && a.dateEnd !== a.dateStart)
+    return formatDateRange(a.dateStart, a.dateEnd);
+  return cellHasDateStyle(existingCell, dateStyles)
+    ? { num: isoToExcelSerial(a.dateStart) }
+    : formatWarekiIso(a.dateStart);
+}
+function gallerySummaryEndValue(a, existingCell, dateStyles){
+  if(isCancelled(a) || dateStatusText(a) || !a.dateStart) return null;
+  return cellHasDateStyle(existingCell, dateStyles)
+    ? { num: isoToExcelSerial(addDaysIso(a.dateStart, 6)) }
+    : formatGalleryEnd(a.dateStart);
+}
+function writeFacilitySheet(doc, fac, shared, dateStyles){
+  var grid = sheetCellMap(doc, shared);
+  function cellVal(row, col){
+    return grid[row] && grid[row][col] ? String(grid[row][col].v == null ? "" : grid[row][col].v).trim() : "";
+  }
+  var nameRows = [];
+  Object.keys(grid).map(Number).forEach(function(r){
+    if(r >= 3 && cellVal(r, 2)) nameRows.push(r);
+  });
+  var maxNameRow = nameRows.length ? Math.max.apply(null, nameRows) : 2;
   var used = {};
-  sheets.forEach(function(s){
-    var n = s.name.replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31) || "シート";
-    var base = n, k = 2;
-    while(used[n]){ n = base.slice(0, 28) + "(" + (k++) + ")"; }
-    used[n] = true; s.name = n;
+  var pairs = []; // 申込者と書き戻し先の行
+  // Excel出力は画面の表示順によらず受付番号順（元の行順）で書き戻す
+  fac.applicants.slice().sort(function(x, y){
+    return Number(x.no) - Number(y.no) || (x.srcRow || 0) - (y.srcRow || 0);
+  }).forEach(function(a){
+    var row = null;
+    if(a.srcRow && !used[a.srcRow] &&
+       (cellVal(a.srcRow, 1) === String(a.no).trim() || cellVal(a.srcRow, 2) === a.name))
+      row = a.srcRow;
+    if(!row){
+      var cands = nameRows.filter(function(r){ return !used[r]; });
+      row = cands.filter(function(r){
+        return cellVal(r, 1) === String(a.no).trim() && cellVal(r, 2) === a.name;
+      })[0] || cands.filter(function(r){ return cellVal(r, 1) === String(a.no).trim(); })[0]
+        || cands.filter(function(r){ return cellVal(r, 2) === a.name; })[0] || null;
+    }
+    if(!row) row = Math.max(maxNameRow, 2) + 1; // 手動追加分は末尾の行へ
+    used[row] = true;
+    if(row > maxNameRow) maxNameRow = row;
+    pairs.push({ a: a, row: row });
   });
+  // 抽選結果列の古い結合は申込者の行範囲だけ外し、
+  // 「重複なし」を入れる場合だけ全行分の結合を作り直す
+  // （入れない・抽選結果が入る場合は結合なし。元のExcelと同じ形）
+  var firstRow = pairs.length ? Math.min.apply(null, pairs.map(function(p){ return p.row; })) : 3;
+  var lastRow = pairs.length ? Math.max.apply(null, pairs.map(function(p){ return p.row; })) : 9999;
+  removeColumnMerges(doc, 4, firstRow, lastRow);
+  var randRows = pairs.filter(function(p){
+    return !isCancelled(p.a) && p.a.rand != null;
+  }).map(function(p){ return p.row; });
+  var randMin = randRows.length ? Math.min.apply(null, randRows) : 0;
+  var randMax = randRows.length ? Math.max.apply(null, randRows) : 0;
+  pairs.forEach(function(p){
+    var a = p.a, row = p.row;
+    var cancelled = isCancelled(a);
+    // 結合する場合は先頭行のセルにだけ「重複なし」と入れる（元のExcelと同じ）
+    var res = mergeNoneInfo(fac)
+      ? (row === firstRow ? "重複なし" : "")
+      : resultLabelRaw(fac, a, 0);
+    setSheetCell(doc, row, 1, a.no !== "" && !isNaN(Number(a.no)) ? { num: Number(a.no) } : a.no);
+    setSheetCell(doc, row, 2, a.name);
+    setSheetCell(doc, row, 3, !cancelled && a.rand != null ? { num: a.rand } : null);
+    // 抽選結果列の RANK 数式は、順位決め数値の全行を対象にしている場合は
+    // そのまま残す（元の参照場所を変えない。開いた時に再計算される）。
+    // キャンセル・重複なし・範囲が合わない場合だけ結果を書き込む。
+    var eCell = grid[row] && grid[row][4];
+    var eFormula = eCell ? els(eCell.el, "f")[0] : null;
+    var rankFormula = eFormula &&
+      /^RANK(\.EQ)?\(D\d+,\$D\$(\d+):\$D\$(\d+),1\)$/i.exec(
+        eFormula.textContent.replace(/\s/g, ""));
+    var keepRankFormula = !!rankFormula && !cancelled && !mergeNoneInfo(fac) &&
+      ((res !== "" && !isNaN(Number(res)) && a.rand != null &&
+        Number(rankFormula[2]) <= randMin && Number(rankFormula[3]) >= randMax) ||
+       (res === "" && fac.status !== "none"));
+    if(!keepRankFormula)
+      setSheetCell(doc, row, 4, res !== "" && !isNaN(Number(res)) ? { num: Number(res) } : (res || null));
+    setSheetCell(doc, row, 5,
+      dateWriteValue(fac, a, grid[row] && grid[row][5], dateStyles, false));
+    // ギャラリーのG列（最終日）は既存の数式に触らない。
+    // 数式が消えている行だけ、同じ IF(F="","",F+6) を戻す
+    if(isGalleryFac(fac)){
+      var styleFrom = null;
+      Object.keys(grid).forEach(function(r){
+        if(!styleFrom && grid[r][6] && cellHasDateStyle(grid[r][6], dateStyles))
+          styleFrom = grid[r][6];
+      });
+      setSheetFormulaIfMissing(doc, row, 6,
+        'IF(F' + row + '="","",F' + row + '+6)', styleFrom);
+    }
+    if(fac.gLabel) setSheetCell(doc, row, 6,
+      (fac.gLabel === "区分" ? effectiveKubun(fac, a) : a.g) || null);
+    if(fac.hLabel) setSheetCell(doc, row, 7,
+      (fac.hLabel === "区分" ? effectiveKubun(fac, a) : a.h) || null);
+  });
+  if(mergeNoneInfo(fac)) setColumnMerge(doc, 4, firstRow, lastRow);
+}
+function matchFacByHeading(text, facs){
+  var key = normalizeFacKey(text);
+  if(!key) return null;
+  var exact = facs.filter(function(f){
+    return normalizeFacKey(f.heading) === key ||
+      normalizeFacKey(f.sheetName) === key;
+  });
+  if(exact.length === 1) return exact[0];
+  var best = null, bestLen = 0, tied = false;
+  facs.forEach(function(f){
+    [normalizeFacKey(f.sheetName),
+     normalizeFacKey(String(f.heading || "").split(/[\s　]/)[0])].forEach(function(k){
+      if(k && key.indexOf(k) === 0){
+        if(k.length > bestLen){ best = f; bestLen = k.length; tied = false; }
+        else if(k.length === bestLen && best !== f) tied = true;
+      }
+    });
+  });
+  return tied ? null : best;
+}
+function writeSummarySheet(doc, facs, shared, dateStyles){
+  var grid = sheetCellMap(doc, shared);
+  var rowsAsc = Object.keys(grid).map(Number).sort(function(a,b){ return a - b; });
+  var blocks = [], current = null;
+  rowsAsc.forEach(function(r){
+    var cells = Object.keys(grid[r]).map(Number).sort(function(a,b){ return a - b; })
+      .map(function(c){ return { col: c, v: String(grid[r][c].v == null ? "" : grid[r][c].v).trim() }; })
+      .filter(function(x){ return x.v !== ""; });
+    var heading = cells.filter(function(x){ return x.v.charAt(0) === "■"; })[0];
+    if(heading){
+      var fac = matchFacByHeading(heading.v, facs);
+      current = fac ? { fac: fac, headingRow: r, headingCol: heading.col, cols: null, dataRows: [] } : null;
+      if(current) blocks.push(current);
+      return;
+    }
+    if(!current) return;
+    var labels = cells.map(function(x){ return x.v; });
+    if(labels.indexOf("受付番号") >= 0 && labels.indexOf("確定日") >= 0){
+      current.cols = {};
+      cells.forEach(function(x){ current.cols[x.v] = x.col; });
+      return;
+    }
+    if(current.cols && grid[r][current.cols["受付番号"]] &&
+       String(grid[r][current.cols["受付番号"]].v == null ? "" :
+         grid[r][current.cols["受付番号"]].v).trim() !== "")
+      current.dataRows.push(r);
+  });
+  blocks.forEach(function(block){
+    var fac = block.fac;
+    setSheetCell(doc, block.headingRow, block.headingCol,
+      fac.heading + (fac.applicants.length === 0 ? "：申込なし" : ""), true);
+    if(!block.cols) return;
+    var noOrder = fac.applicants.slice().sort(function(a,b){ return Number(a.no) - Number(b.no); });
+    var matched = []; // 集約シートの行と申込者の対応
+    block.dataRows.forEach(function(r){
+      var noText = String(grid[r][block.cols["受付番号"]].v).trim();
+      var a = noOrder.filter(function(x){
+        return String(x.no).trim() === noText ||
+          (!isNaN(Number(x.no)) && Number(x.no) === Number(noText));
+      })[0];
+      if(a) matched.push({ r: r, a: a });
+    });
+    // 抽選結果列の古い結合はこの施設の行範囲だけ外し、
+    // 「重複なし」を入れる場合だけ全行分の結合を作り直す
+    // （集約シートでも元のExcelと同じ形。他の施設の結合は触らない）
+    var resCol = block.cols["抽選結果"];
+    var firstRow = matched.length ? Math.min.apply(null, matched.map(function(m){ return m.r; })) : 0;
+    var lastRow = matched.length ? Math.max.apply(null, matched.map(function(m){ return m.r; })) : 0;
+    if(resCol !== undefined && matched.length)
+      removeColumnMerges(doc, resCol, firstRow, lastRow);
+    matched.forEach(function(m){
+      var r = m.r, a = m.a;
+      var idx = noOrder.indexOf(a);
+      setSheetCell(doc, r, block.cols["確定日"],
+        dateWriteValue(fac, a, grid[r] && grid[r][block.cols["確定日"]],
+          dateStyles || {}, true), true);
+      // ギャラリーの集約で確定日の隣が最終日の列（施設名の手前）の場合は
+      // 最終日も合わせる。数式のセルは触らない（onlyIfNoFormula）
+      if(isGalleryFac(fac) && block.cols["施設名"] === block.cols["確定日"] + 2)
+        setSheetCell(doc, r, block.cols["確定日"] + 1,
+          gallerySummaryEndValue(a, grid[r] && grid[r][block.cols["確定日"] + 1],
+            dateStyles || {}), true);
+      if(fac.gLabel && block.cols[fac.gLabel] !== undefined)
+        setSheetCell(doc, r, block.cols[fac.gLabel], sumValue(fac, a, "g", idx) || null, true);
+      if(fac.hLabel && block.cols[fac.hLabel] !== undefined)
+        setSheetCell(doc, r, block.cols[fac.hLabel], sumValue(fac, a, "h", idx) || null, true);
+      if(resCol !== undefined){
+        // 結合する場合は先頭行のセルにだけ「重複なし」と入れる
+        var res = mergeNoneInfo(fac)
+          ? (r === firstRow ? "重複なし" : "")
+          : sumValue(fac, a, "resultOverride", idx);
+        setSheetCell(doc, r, resCol,
+          res !== "" && !isNaN(Number(res)) ? { num: Number(res) } : (res || null), true);
+      }
+    });
+    if(resCol !== undefined && mergeNoneInfo(fac) && matched.length > 1)
+      setColumnMerge(doc, resCol, firstRow, lastRow);
+  });
+}
+async function buildWriteBackBlob(group){
+  var orig = originalFiles[group];
+  var zip = readZip(orig.buf);
+  var wbBuf = await zip.extract("xl/workbook.xml");
+  var wb = parseXml(wbBuf);
+  var rels = {};
+  var relBuf = await zip.extract("xl/_rels/workbook.xml.rels");
+  if(relBuf) els(parseXml(relBuf), "Relationship").forEach(function(r){
+    rels[r.getAttribute("Id")] = r.getAttribute("Target");
+  });
+  var shared = [];
+  var ssBuf = await zip.extract("xl/sharedStrings.xml");
+  if(ssBuf) shared = els(parseXml(ssBuf), "si").map(textOfSharedItem);
+  var stylesBuf = await zip.extract("xl/styles.xml");
+  var dateStyles = dateStyleIndexes(stylesBuf ? parseXml(stylesBuf) : null);
+  var sheets = els(wb, "sheet").map(function(sh){
+    var rid = sh.getAttributeNS(
+      "https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!aoyVCpwoHdBvF1ErneHGOpus1Pf7c6A3ryJqeMVB-CJQd6xIzFHHRG43jjrAxMUS-cnMUV9WlY9EYOklctir7-ekmw$ ", "id")
+      || sh.getAttribute("r:id");
+    var path = (rels[rid] || "").replace(/^\//, "");
+    if(path.indexOf("xl/") !== 0) path = "xl/" + path.replace(/^\.\//, "");
+    return { name: sh.getAttribute("name") || "", path: path.replace("xl/xl/", "xl/") };
+  });
+  var facs = state.facilities.filter(function(f){ return f.group === group; });
+  // マクロ保持の判定: xl/vbaProject.bin があるか、元の拡張子が .xlsm なら
+  // マクロ付きとして .xlsm で出す（拡張子が .xlsx でもマクロが入っていれば
+  // マクロが使えるよう .xlsm にする）。それ以外は .xlsx。
+  var vbaPart = zip.names.filter(function(n){
+    return /(^|\/)vbaProject\.bin$/i.test(n);
+  })[0] || "";
+  var hasMacro = !!vbaPart;
+  var isMacroBook = hasMacro || /\.xlsm$/i.test(orig.name || "");
+  var outExt = isMacroBook ? "xlsm" : "xlsx";
   var files = [];
-  var overrides = sheets.map(function(s, i){
-    return '<Override PartName="/xl/worksheets/sheet' + (i+1) +
-      '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
-  }).join("");
-  files.push({ name: "[Content_Types].xml", data:
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
-    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-    '<Default Extension="xml" ContentType="application/xml"/>' +
-    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-    overrides + '</Types>' });
-  files.push({ name: "_rels/.rels", data:
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
-    '</Relationships>' });
-  files.push({ name: "xl/workbook.xml", data:
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
-    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
-    sheets.map(function(s, i){
-      return '<sheet name="' + xmlEsc(s.name) + '" sheetId="' + (i+1) + '" r:id="rId' + (i+1) + '"/>';
-    }).join("") + '</sheets>' +
-    // 印刷時、複数ページになっても見出し行（1〜2行目）を各ページに繰り返す
-    '<definedNames>' + sheets.map(function(s, i){
-      return s.printTitleRows
-        ? '<definedName name="_xlnm.Print_Titles" localSheetId="' + i + '">\'' +
-          xmlEsc(s.name.replace(/'/g, "''")) + '\'!$' +
-          s.printTitleRows.replace(":", ":$") + '</definedName>'
-        : "";
-    }).join("") + '</definedNames></workbook>' });
-  files.push({ name: "xl/_rels/workbook.xml.rels", data:
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-    sheets.map(function(s, i){
-      return '<Relationship Id="rId' + (i+1) +
-        '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i+1) + '.xml"/>';
-    }).join("") +
-    '<Relationship Id="rId' + (sheets.length + 1) +
-      '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
-    '</Relationships>' });
-  files.push({ name: "xl/styles.xml", data:
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-    '<fonts count="3"><font><sz val="11"/><name val="Yu Gothic"/></font>' +
-    '<font><b/><sz val="11"/><name val="Yu Gothic"/></font>' +
-    '<font><b/><sz val="13"/><name val="Yu Gothic"/></font></fonts>' +
-    '<fills count="2"><fill><patternFill patternType="none"/></fill>' +
-    '<fill><patternFill patternType="gray125"/></fill></fills>' +
-    '<borders count="2"><border/><border>' +
-    '<left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders>' +
-    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
-    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
-    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">' +
-    '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
-    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">' +
-    '<alignment vertical="center" wrapText="1"/></xf></cellXfs>' +
-    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
-    '</styleSheet>' });
-  sheets.forEach(function(s, i){
-    files.push({ name: "xl/worksheets/sheet" + (i+1) + ".xml", data: sheetXml(s.rows, s.widths, s.freezeRows) });
+  for(var i = 0; i < zip.names.length; i++){
+    var name = zip.names[i];
+    if(/\/$/.test(name)) continue;
+    // calcChain はセル書き換えで古くなるため外す（Excelが作り直す）。
+    // vbaProject.bin・署名・ActiveX・コントロール等のマクロ関係は全て残す。
+    if(/calcChain\.xml$/i.test(name)) continue;
+    var buf = await zip.extract(name);
+    if(!buf) continue;
+    var data = new Uint8Array(buf); // 触らないパーツは元のバイト列のまま
+    var sheet = sheets.filter(function(s){ return s.path === name; })[0];
+    var fac = sheet ? facs.filter(function(f){ return f.sheetName === sheet.name; })[0] : null;
+    if(sheet && fac && EXCLUDE_SHEETS.indexOf(sheet.name) < 0){
+      var doc = parseXml(buf);
+      writeFacilitySheet(doc, fac, shared, dateStyles);
+      data = serializeXml(doc);
+    }else if(sheet && /^集約/.test(sheet.name)){
+      var sdoc = parseXml(buf);
+      writeSummarySheet(sdoc, facs, shared, dateStyles);
+      data = serializeXml(sdoc);
+    }else if(name === "[Content_Types].xml"){
+      var cdoc = parseXml(buf);
+      var cns = cdoc.documentElement.namespaceURI;
+      var hasVbaType = false;
+      els(cdoc, "Override").forEach(function(ov){
+        var part = ov.getAttribute("PartName") || "";
+        if(/calcChain/i.test(part)){ ov.parentNode.removeChild(ov); return; }
+        if(vbaPart && part.replace(/^\//, "") === vbaPart) hasVbaType = true;
+        // ブック本体の種類を出力形式に合わせる（マクロ付きは macroEnabled のまま）
+        if(part === "/xl/workbook.xml")
+          ov.setAttribute("ContentType", isMacroBook
+            ? "application/vnd.ms-excel.sheet.macroEnabled.main+xml"
+            : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml");
+      });
+      if(vbaPart && !hasVbaType){ // 欠けていたら補う（マクロを有効にするため）
+        var vbaOv = cdoc.createElementNS(cns, "Override");
+        vbaOv.setAttribute("PartName", "/" + vbaPart);
+        vbaOv.setAttribute("ContentType", "application/vnd.ms-office.vbaProject");
+        cdoc.documentElement.appendChild(vbaOv);
+      }
+      data = serializeXml(cdoc);
+    }else if(name === "xl/workbook.xml"){
+      var calcPr = els(wb, "calcPr")[0];
+      if(!calcPr){
+        calcPr = wb.createElementNS(wb.documentElement.namespaceURI, "calcPr");
+        // workbook の子要素の順序を壊さない位置（calcPr より後ろの要素の前）に入れる
+        var afterCalc = ["oleSize","customWorkbookViews","pivotCaches","smartTagPr",
+          "smartTagTypes","webPublishing","fileRecoveryPr","webPublishObjects","extLst"];
+        var beforeEl = null;
+        for(var ci = 0; ci < wb.documentElement.childNodes.length && !beforeEl; ci++){
+          var child = wb.documentElement.childNodes[ci];
+          if(child.nodeType === 1 && afterCalc.indexOf(child.localName) >= 0) beforeEl = child;
+        }
+        wb.documentElement.insertBefore(calcPr, beforeEl);
+      }
+      calcPr.setAttribute("fullCalcOnLoad", "1"); // 集約シートの数式を開いた時に再計算
+      data = serializeXml(wb);
+    }else if(name === "xl/_rels/workbook.xml.rels"){
+      var rdoc = parseXml(buf);
+      var hasVbaRel = false, usedIds = {};
+      els(rdoc, "Relationship").forEach(function(r){
+        usedIds[r.getAttribute("Id")] = true;
+        if(/calcChain/i.test(r.getAttribute("Type") || "")){
+          r.parentNode.removeChild(r); return;
+        }
+        if(/vbaProject/i.test(r.getAttribute("Type") || "")) hasVbaRel = true;
+      });
+      if(vbaPart && !hasVbaRel){ // 欠けていたら補う（マクロを有効にするため）
+        var newId = "rIdVbaProject", k = 1;
+        while(usedIds[newId]) newId = "rIdVbaProject" + (k++);
+        var vbaRel = rdoc.createElementNS(rdoc.documentElement.namespaceURI, "Relationship");
+        vbaRel.setAttribute("Id", newId);
+        vbaRel.setAttribute("Type",
+          "https://urldefense.com/v3/__http://schemas.microsoft.com/office/2006/relationships/vbaProject__;!!OqGo6arW-A7Q!aoyVCpwoHdBvF1ErneHGOpus1Pf7c6A3ryJqeMVB-CJQd6xIzFHHRG43jjrAxMUS-cnMUV9WlY9EYOklctjowZetPg$ ");
+        vbaRel.setAttribute("Target",
+          vbaPart.indexOf("xl/") === 0 ? vbaPart.slice(3) : vbaPart);
+        rdoc.documentElement.appendChild(vbaRel);
+      }
+      data = serializeXml(rdoc);
+    }
+    files.push({ name: name, data: data });
+  }
+  return {
+    blob: zipStore(files, isMacroBook
+      ? "application/vnd.ms-excel.sheet.macroEnabled.12"
+      : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    ext: outExt,
+    hasMacro: hasMacro
+  };
+}
+function pickOriginalFile(){
+  return new Promise(function(resolve){
+    var input = $("fileOriginal");
+    input.onchange = function(){
+      var f = input.files && input.files[0];
+      input.value = "";
+      input.onchange = null;
+      resolve(f || null);
+    };
+    input.click();
   });
-  download(zipStore(files),
-    (onlySummary ? "施設予約抽選_集約（本館・別館）_" : "施設予約抽選結果_") + stamp() + ".xlsx");
-  toast(onlySummary
-    ? "集約Excel（" + groups.join("・") + "）を書き出しました" +
-      (countSummaryAdjustments() ? "" : "（微調整なし・施設の内容そのまま）")
-    : "Excelを書き出しました");
+}
+async function ensureOriginal(group){
+  if(originalFiles[group]) return true;
+  var ok = await modal({
+    title: group + "の元のExcelを選んでください",
+    msg: "結果を書き戻す元のExcelがこの画面に残っていません（再読み込み後など）。\n" +
+      group + "用に最初に読み込んだExcel（.xlsm / .xlsx）を選ぶと、現在の抽選結果を入れて出力します。\n" +
+      "画面の抽選結果は置き換わりません。",
+    okLabel: "ファイルを選ぶ"
+  });
+  if(!ok) return false;
+  var file = await pickOriginalFile();
+  if(!file) return false;
+  try{
+    var buf = await file.arrayBuffer();
+    var parsed = await parseWorkbook(buf, file.name);
+    var facs = state.facilities.filter(function(f){ return f.group === group; });
+    var matched = 0;
+    facs.forEach(function(fac){
+      var pf = parsed.facilities.filter(function(x){ return x.sheetName === fac.sheetName; })[0];
+      if(!pf) return;
+      matched++;
+      fac.srcPath = pf.srcPath;
+      fac.applicants.forEach(function(a){
+        var pa = pf.applicants.filter(function(x){
+          return String(x.no) === String(a.no) && x.name === a.name;
+        })[0] || pf.applicants.filter(function(x){ return String(x.no) === String(a.no); })[0];
+        if(pa) a.srcRow = pa.srcRow;
+      });
+    });
+    if(!matched){
+      toast("選んだExcelに" + group + "の施設シートが見つかりませんでした");
+      return false;
+    }
+    originalFiles[group] = { name: file.name, buf: buf };
+    return true;
+  }catch(e){
+    toast("Excelを読み込めませんでした（" + e.message + "）");
+    return false;
+  }
+}
+async function exportWriteBack(){
+  var groups = [];
+  orderedFacilities().forEach(function(f){
+    if(f.group !== "手動追加" && groups.indexOf(f.group) < 0) groups.push(f.group);
+  });
+  if(!groups.length){
+    toast("元のExcelから読み込んだ施設がありません。先にExcelを読み込んでください");
+    return;
+  }
+  var ok = await modal({
+    title: "元のExcelに結果を入れて出力しますか？",
+    msg: "読み込んだ元のExcel（" + groups.join("・") + "）の書式・シート構成のまま、" +
+      "各施設シートに順位決め数値・抽選結果・確定日（キャンセルは「キャンセル」）・区分・同時利用を書き戻します。\n" +
+      "元のExcelが.xlsm（マクロ付き）の場合はマクロを残して.xlsmで、.xlsxの場合は.xlsxで出力します。" +
+      "集約シートは、数式なら開いた時に再計算され、値のセルは結果で更新されます。",
+    okLabel: "出力する"
+  });
+  if(!ok) return;
+  var done = [];
+  for(var i = 0; i < groups.length; i++){
+    var g = groups[i];
+    if(!await ensureOriginal(g)) continue;
+    try{
+      var out = await buildWriteBackBlob(g);
+      var base = originalFiles[g].name.replace(/\.(xlsm|xlsx)$/i, "");
+      download(out.blob, base + "_抽選結果." + out.ext);
+      done.push(g + "（." + out.ext + (out.hasMacro ? "・マクロ付き" : "") + "）");
+      await new Promise(function(r){ setTimeout(r, 700); });
+    }catch(e){
+      toast(g + "の書き戻しに失敗しました（" + e.message + "）");
+    }
+  }
+  if(done.length)
+    toast(done.join("・") + "の元のExcelに結果を入れて出力しました");
 }
 
 /* ============================================================
@@ -2173,28 +2840,17 @@ $("fileExcel").addEventListener("change", function(e){
   handleFiles(e.target.files);
   e.target.value = "";
 });
-$("btnSummary").onclick = function(){
-  state.view = state.view === "summary" ? "facility" : "summary";
-  save(); render();
-};
-$("btnPrint").onclick = function(){
-  state.view = "summary";
-  save(); render();
-  openPrint("施設予約抽選 集約",
-    "印刷用_施設予約抽選_集約_" + stamp() + ".html", summaryPrintHtml("all"));
-};
-$("btnExportCsv").onclick = exportCsv;
-$("btnExportXlsx").onclick = function(){ exportXlsx(false); };
-$("btnExportSummaryXlsx").onclick = function(){ exportXlsx(true); };
+$("btnWriteBack").onclick = exportWriteBack;
 $("btnClear").onclick = async function(){
   if(!state.facilities.length){ toast("消去するデータがありません"); return; }
   var ok = await modal({
     title: "すべて消去しますか？",
-    msg: "読み込んだ施設・申込者・抽選結果をすべて消去します。\n必要なら先にExcel書き出しをしてください。",
+    msg: "読み込んだ施設・申込者・抽選結果をすべて消去します。\n必要なら先に「元のExcelに結果を入れて出力」をしてください。",
     okLabel: "すべて消去する"
   });
   if(!ok) return;
-  state = { facilities: [], activeId: null, view: "facility", sortMode: "rank" };
+  state = { facilities: [], activeId: null, sortMode: "rank" };
+  originalFiles = {};
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
   render();
   toast("すべて消去しました");
