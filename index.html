@@ -25,9 +25,10 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html,body{width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
-  font-size:15px;line-height:1.55;
+  font-size:16px;line-height:1.55;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:2.25rem;cursor:pointer}
@@ -49,13 +50,13 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .saved-note{font-size:.8rem;color:var(--sub)}
 
 /* ---------- layout ---------- */
-.layout{display:grid;grid-template-columns:302px minmax(0,1fr);gap:1rem;max-width:1400px;margin:0 auto;padding:1rem}
-@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);padding:.7rem}}
+.layout{display:grid;grid-template-columns:clamp(240px,18vw,302px) minmax(0,1fr);gap:1rem;width:100%;max-width:none;margin:0;padding:1rem}
+@media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr);padding:.7rem}}
 
 /* ---------- facility list ---------- */
 .fac-list{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;box-shadow:var(--shadow);
   padding:.7rem;align-self:start;position:sticky;top:4.2rem;max-height:calc(100vh - 5.4rem);overflow:auto}
-@media (max-width:860px){.fac-list{position:static;max-height:none}}
+@media (max-width:920px){.fac-list{position:static;max-height:none}}
 .fac-list h2{font-size:.85rem;margin:.1rem .3rem .5rem;color:var(--sub);letter-spacing:.04em}
 .group-label{font-size:.8rem;font-weight:700;color:var(--navy);margin:.7rem .3rem .3rem}
 .group-label:first-of-type{margin-top:.1rem}
@@ -69,7 +70,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .fac-btn.active{background:var(--panel2);border-color:var(--accent)}
 .fac-btn .fname{flex:1;font-weight:600;font-size:.93rem;min-width:0;overflow-wrap:anywhere}
 .fac-btn .fcount{font-size:.78rem;color:var(--sub);white-space:nowrap}
-@media (max-width:860px){
+@media (max-width:920px){
   .fac-items{display:flex;flex-wrap:wrap;gap:.35rem}
   .fac-item{border:1px solid var(--line);background:var(--panel2);padding-right:.4rem}
   .fac-btn{flex:none}
@@ -90,8 +91,8 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .progress{font-size:.82rem;color:var(--sub);margin:.2rem .3rem .4rem}
 
 /* ---------- main panel ---------- */
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;box-shadow:var(--shadow);padding:1.1rem 1.2rem}
-@media (max-width:860px){.panel{padding:.9rem .8rem}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;box-shadow:var(--shadow);padding:1.1rem 1.2rem;min-width:0;width:100%}
+@media (max-width:920px){.panel{padding:.9rem .8rem}}
 .fac-heading{font-size:1.25rem;font-weight:800;color:var(--navy);margin:0 0 .2rem;overflow-wrap:anywhere}
 .fac-meta{color:var(--sub);font-size:.9rem;margin-bottom:.9rem;display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
 
@@ -117,12 +118,12 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .alert.info{background:var(--panel2);color:var(--sub);border:1px solid var(--line);font-weight:500}
 
 /* ---------- table ---------- */
-.tbl-wrap{overflow-x:auto}
+.tbl-wrap{overflow-x:visible;width:100%}
 /* 申込が多い施設（40〜100団体超）は表の中でスクロールし、見出し行を固定する */
-.tbl-wrap.many{overflow:auto;max-height:min(72vh,900px);border:1px solid var(--line);border-radius:.6rem}
+.tbl-wrap.many{overflow-y:auto;overflow-x:hidden;max-height:min(72vh,900px);border:1px solid var(--line);border-radius:.6rem}
 .tbl-wrap.many thead th{position:sticky;top:0;z-index:2}
 @media (max-width:700px){.tbl-wrap.many{overflow:visible;max-height:none;border:none;border-radius:0}}
-table{border-collapse:collapse;width:100%}
+table{border-collapse:collapse;width:100%;max-width:100%}
 th,td{border-bottom:1px solid var(--line);padding:.42rem .5rem;text-align:left;vertical-align:middle}
 thead th{background:var(--panel2);font-size:.83rem;color:var(--sub);white-space:nowrap;border-bottom:2px solid var(--line)}
 tbody tr:hover{background:var(--panel2)}
@@ -155,9 +156,7 @@ td.date .quick button.cancel-toggle.restore{color:var(--ok);border-color:var(--o
 td.date .quick button:disabled{color:var(--sub);border-color:var(--line);font-weight:400}
 /* 確定日・区分は初日／最終日の2か所入力。西暦で入れて和暦で確認する */
 .date-part,.kubun-part{display:flex;align-items:center;gap:.3rem;margin-bottom:.28rem}
-.date-part .part-label{flex:0 0 3.1em;font-size:.74rem;font-weight:700;color:#555;white-space:nowrap}
-.kubun-part{flex-direction:column;align-items:stretch;gap:.08rem}
-.kubun-part .part-label{font-size:.74rem;font-weight:700;color:#555;white-space:nowrap}
+.date-part .part-label,.kubun-part .part-label{flex:0 0 2.3rem;font-size:.74rem;font-weight:700;color:#555;white-space:nowrap}
 .date-part input[type=text],.kubun-part input[type=text]{flex:1;min-width:0;border:1px solid #c9c9c9;
   background:#fff;border-radius:2px;padding:.32rem .4rem;min-height:2.15rem;font-weight:700;text-align:center}
 .kubun-part input[type=text]{text-align:left}
@@ -184,7 +183,7 @@ td.simul{min-width:13.5rem}
    元Excelのシートの見た目に寄せる: 白地に黒文字、黒い罫線、
    見出し「■施設名　令和○年(○年)○月分」、列構成と列幅の比率。
    抽選・印刷などの操作ボタンは表の上部に今のまま置く。 */
-.xl-sheet{background:#fff;color:#000;border:1px solid #b9c2cc;border-radius:.35rem;
+.xl-sheet{width:100%;background:#fff;color:#000;border:1px solid #b9c2cc;border-radius:.35rem;
   box-shadow:0 1px 4px rgba(20,40,60,.12);padding:1rem 1.1rem 1.1rem;margin-top:.2rem}
 .xl-sheet-heading{font-size:1.08rem;font-weight:700;color:#000;margin:0 0 .55rem 2.4%;
   overflow-wrap:anywhere}
@@ -202,7 +201,8 @@ table.xl-screen th.xl-spacer,table.xl-screen td.xl-spacer{border:none;background
 table.xl-screen td.no{width:auto;text-align:center;font-size:1.12rem;font-weight:700;color:#000}
 table.xl-screen td.name textarea{min-width:0;font-weight:700;color:#000;font-size:1.02rem}
 table.xl-screen tr.cancelled td.name textarea{color:#666}
-table.xl-screen td.rand{width:auto;color:#d40000;text-align:center;font-size:.92rem}
+table.xl-screen td.rand{width:auto;color:#d40000;text-align:center;font-size:.9rem;padding-left:.15rem;padding-right:.15rem}
+table.xl-screen thead th.rand-head{white-space:normal;line-height:1.3;overflow-wrap:anywhere}
 table.xl-screen td.result{text-align:center;font-weight:700;font-size:1.12rem;color:#000}
 table.xl-screen tr.cancelled td.result{color:#666;font-size:.95rem}
 /* 「重複なし」は抽選結果列を申込者全行分つなげたセル（元Excelの結合セル）。
@@ -249,7 +249,7 @@ table.xl-screen td.date textarea.lost{color:var(--bad)}
 }
 
 /* ---------- empty / drop ---------- */
-.empty{max-width:760px;margin:2.2rem auto;padding:0 1rem}
+.empty{width:min(1200px,100%);margin:2.2rem auto;padding:0 1rem}
 .drop-zone{border:2px dashed var(--accent);border-radius:1rem;background:var(--panel);
   padding:2.2rem 1.4rem;text-align:center;box-shadow:var(--shadow)}
 .drop-zone.dragging{background:var(--panel2);border-style:solid}
@@ -320,7 +320,6 @@ table.xl-screen td.date textarea.lost{color:var(--bad)}
   <button class="btn primary" id="btnImport" type="button">Excelを読み込む</button>
   <span class="spacer"></span>
   <button class="btn small" id="btnWriteBack" type="button" title="読み込んだ元のExcelの書式・シート構成のまま結果を書き戻します。.xlsm（マクロ付き）はマクロを残して.xlsmで、.xlsxは.xlsxで出力します">元のExcelに結果を入れて出力</button>
-  <button class="btn small" id="btnSummaryOnly" type="button" title="集約シートだけのExcelを、本館用・別館用に分けて出力します。集約シートの形式（列幅・書式・印刷設定）は元のまま、現在の抽選結果を入れた.xlsxです">集約だけExcel出力</button>
   <button class="btn small danger" id="btnClear" type="button">全消去</button>
   <span class="saved-note" id="savedNote"></span>
   <input type="file" id="fileExcel" accept=".xlsm,.xlsx" multiple hidden>
@@ -753,7 +752,7 @@ async function parseWorkbook(buf, fileName){
     var sheetName = sh.getAttribute("name") || "";
     var isSummarySheet = /^集約/.test(sheetName);
     if(EXCLUDE_SHEETS.indexOf(sheetName) >= 0 && !isSummarySheet) continue;
-    var rid = sh.getAttributeNS("https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!fvn_PVr09XPBLOdIu-i_4rX8qODCh0aw0X49CpAjifCQEOQXa_zSP_krMm5jKSQ0wLVHNMvnaqd6mt6YBuU7Qsi-4w$ ", "id")
+    var rid = sh.getAttributeNS("https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!Z3il7SSwndtA2mHPqL7UYScvd-F_-EZns-bB0EDc0kTMj7EX8FO5dv_eAt_6wEC149_KI1hdoRJe2jASxWvb5SQGIA$ ", "id")
            || sh.getAttribute("r:id");
     var target = rels[rid] || "";
     var path = target.replace(/^\//, "");
@@ -1228,7 +1227,7 @@ function sumValue(fac, app, field, idxInNoOrder){
 function render(){
   var app = $("app");
   var has = state.facilities.length > 0;
-  ["btnWriteBack","btnSummaryOnly"].forEach(function(id){ $(id).disabled = !has; });
+  ["btnWriteBack"].forEach(function(id){ $(id).disabled = !has; });
   if(!has){ app.innerHTML = emptyHtml(); bindEmpty(); return; }
 
   var ordered = orderedFacilities();
@@ -1273,7 +1272,7 @@ function emptyHtml(){
     '<div class="steps">' +
       '<div class="step"><span class="n">1</span><h3>Excelを読み込む</h3><p>施設ごとに申込者一覧が表示されます。目次などのシートは施設一覧には出しません（集約シートは元のExcelへ書き戻すときに更新されます）。</p></div>' +
       '<div class="step"><span class="n">2</span><h3>部屋ごとに抽選</h3><p>抽選ボタンは何回でも押せます。乱数の小さい順に順位が決まります。キャンセル団体は抽選対象から外し、残りの団体だけで順位を振ります（行は残り、確定日には「キャンセル」と入ります）。施設一覧の表示は、申込0件が「申込なし」、確定日と区分で判定して日程の重複がなければ「重複なし」、重複があるか判定できない場合は「未実施」です（同じ日でも午前と夜間なら重複になりません）。Excelに「重複なし」「抽選なし」と表示がある施設は抽選なしとして読み込みます。それ以外で抽選が不要な施設は「抽選なしにする」ボタンで設定してください。その時に抽選結果へ「重複なし」と入れるかどうか選べます（入れる場合は申込者全行分つなげたセルに表示されます）。決まったら「確定」で固定します。確定後は確定日・区分・同時利用などの入力はできなくなり、「確定を取り消す」と再び入力できます。</p></div>' +
-      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日は初日・最終日の2か所に西暦で入力（カレンダー選択も可）すると和暦で表示されます。区分も初日・最終日の2か所に入力できます。同時利用はホールの施設だけ入力欄があります。終わったら「元のExcelに結果を入れて出力」で、読み込んだ元のExcelに結果を書き戻して元の書式のまま出せます（集約シートもその中で更新されます）（.xlsmはマクロを残して.xlsm、.xlsxは.xlsxで出力）。集約シートだけが要る場合は「集約だけExcel出力」で、本館用・別館用に分けて集約シート形式のまま出せます。</p></div>' +
+      '<div class="step"><span class="n">3</span><h3>確定日を入力して出力</h3><p>確定日は初日・最終日の2か所に西暦で入力（カレンダー選択も可）すると和暦で表示されます。区分も初日・最終日の2か所に入力できます。同時利用はホールの施設だけ入力欄があります。終わったら「元のExcelに結果を入れて出力」で、読み込んだ元のExcelに結果を書き戻して元の書式のまま出せます（集約シートもその中で更新されます）（.xlsmはマクロを残して.xlsm、.xlsxは.xlsxで出力）。</p></div>' +
     '</div></div>';
 }
 function bindEmpty(){
@@ -1296,7 +1295,7 @@ function bindEmpty(){
    団体名・区分・同時利用に回した余裕分から戻し、それでも足りなければ
    合計幅を広げてでも確定日の幅を確保する。
    画面と印刷で共通に使う。 */
-function displayColWidths(fac){
+function displayColWidths(fac, forScreen){
   var w = ((fac.colWidths && fac.colWidths.length >= 8) ? fac.colWidths
     : [3.25,9,18.125,14.375,17.375,26.5,13,13]).slice();
   var orig = w.slice();
@@ -1345,6 +1344,31 @@ function displayColWidths(fac){
       if(used <= 0.001) break;
     }
     w[5] += deficit; // 戻しきれない分は合計幅が広がる（確定日を優先）
+  }
+  if(forScreen){
+    // 画面表示だけ: 順位決め数値と区分（と左余白）を詰め、その分を
+    // 確定日と同時利用に回す。印刷の列幅は元のまま変えない。
+    var freedScreen = 0;
+    var spacerW = Math.min(w[0], 1.4);
+    freedScreen += w[0] - spacerW; w[0] = spacerW;
+    var randW = Math.min(w[3], 9.8);   // 順位決め数値はもっと詰める
+    freedScreen += w[3] - randW; w[3] = randW;
+    var kubunIdx = fac.gLabel === "区分" ? 6 : (fac.hLabel === "区分" ? 7 : -1);
+    if(kubunIdx >= 0){
+      var kubunW = Math.max(14.6, w[kubunIdx] * 0.87); // 区分は少し細く
+      if(kubunW < w[kubunIdx]){ freedScreen += w[kubunIdx] - kubunW; w[kubunIdx] = kubunW; }
+    }
+    var simulIdx = fac.gLabel === "同時利用" ? 6 : (fac.hLabel === "同時利用" ? 7 : -1);
+    if(simulIdx >= 0 && simulIdx !== kubunIdx){
+      w[5] += freedScreen * 0.45;          // 確定日を広く
+      w[simulIdx] += freedScreen * 0.55;   // 同時利用を広く
+    }else{
+      // 同時利用がない施設は確定日へ（広げすぎない分は団体名／施設名へ）
+      var dateGain = Math.min(freedScreen, 2.6);
+      w[5] += dateGain;
+      if(fac.hLabel === "施設名") w[7] += freedScreen - dateGain;
+      else w[2] += freedScreen - dateGain;
+    }
   }
   return w;
 }
@@ -1434,7 +1458,7 @@ function facilityHtml(fac){
   var gallery = isGalleryFac(fac); // 確定日はF列=初日・G列=～最終日の2列（美術ギャラリー）
   // 元Excelシートの列幅（A〜H列）の比率で表示する。操作列は置かず、
   // 表はExcelの形のまま。
-  var widths = displayColWidths(fac);
+  var widths = displayColWidths(fac, true);
   var colUnits = [widths[0], widths[1], widths[2], widths[3], widths[4], widths[5]];
   if(gallery) colUnits.push(widths[6]);
   if(showG) colUnits.push(widths[6]);
@@ -1447,7 +1471,7 @@ function facilityHtml(fac){
       return '<col style="width:' + (u / colTotal * 100).toFixed(2) + '%">';
     }).join("") + '</colgroup><thead><tr>' +
     '<th class="xl-spacer"></th><th>受付番号</th><th>団体名/氏名</th>' +
-    '<th style="color:#d40000">順位決め数値</th><th>抽選結果</th><th>確定日</th>' +
+    '<th class="rand-head" style="color:#d40000">順位決め数値</th><th>抽選結果</th><th>確定日</th>' +
     (gallery ? '<th aria-label="最終日"></th>' : '') +
     (showG ? '<th>' + esc(fac.gLabel) + '</th>' : '') +
     (showH ? '<th>' + esc(fac.hLabel) + '</th>' : '') +
@@ -2728,7 +2752,7 @@ async function buildWriteBackBlob(group){
   var dateStyles = dateStyleIndexes(stylesBuf ? parseXml(stylesBuf) : null);
   var sheets = els(wb, "sheet").map(function(sh){
     var rid = sh.getAttributeNS(
-      "https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!fvn_PVr09XPBLOdIu-i_4rX8qODCh0aw0X49CpAjifCQEOQXa_zSP_krMm5jKSQ0wLVHNMvnaqd6mt6YBuU7Qsi-4w$ ", "id")
+      "https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!Z3il7SSwndtA2mHPqL7UYScvd-F_-EZns-bB0EDc0kTMj7EX8FO5dv_eAt_6wEC149_KI1hdoRJe2jASxWvb5SQGIA$ ", "id")
       || sh.getAttribute("r:id");
     var path = (rels[rid] || "").replace(/^\//, "");
     if(path.indexOf("xl/") !== 0) path = "xl/" + path.replace(/^\.\//, "");
@@ -2817,7 +2841,7 @@ async function buildWriteBackBlob(group){
         var vbaRel = rdoc.createElementNS(rdoc.documentElement.namespaceURI, "Relationship");
         vbaRel.setAttribute("Id", newId);
         vbaRel.setAttribute("Type",
-          "https://urldefense.com/v3/__http://schemas.microsoft.com/office/2006/relationships/vbaProject__;!!OqGo6arW-A7Q!fvn_PVr09XPBLOdIu-i_4rX8qODCh0aw0X49CpAjifCQEOQXa_zSP_krMm5jKSQ0wLVHNMvnaqd6mt6YBuVotEIemg$ ");
+          "https://urldefense.com/v3/__http://schemas.microsoft.com/office/2006/relationships/vbaProject__;!!OqGo6arW-A7Q!Z3il7SSwndtA2mHPqL7UYScvd-F_-EZns-bB0EDc0kTMj7EX8FO5dv_eAt_6wEC149_KI1hdoRJe2jASxWuRl2fgNw$ ");
         vbaRel.setAttribute("Target",
           vbaPart.indexOf("xl/") === 0 ? vbaPart.slice(3) : vbaPart);
         rdoc.documentElement.appendChild(vbaRel);
@@ -2923,431 +2947,6 @@ async function exportWriteBack(){
 }
 
 /* ============================================================
-   集約だけExcel出力（本館用・別館用に分けて1ファイルずつ）
-   元のExcelの集約シートの形式（列幅・書式・印刷設定・見出し）の
-   まま、現在の抽選結果で集約の中身を作り直し、集約シートだけの
-   .xlsx として出す。申込者数が元の集約と違っても全員分入る。
-   マクロのボタン（集約・PDF保存など）は集約だけのファイルでは
-   動かないため外す。元のExcelに結果を入れて出力する機能は別に残す。
-   ============================================================ */
-function summaryColumns(fac){
-  var cols = [
-    { col: 1, label: "受付番号", role: "no" },
-    { col: 2, label: "団体名/氏名", role: "name" },
-    { col: 3, label: "確定日", role: "date" }
-  ];
-  var next = 4;
-  if(isGalleryFac(fac)){
-    cols.push({ col: next++, label: "", role: "galleryEnd" });
-    cols.push({ col: next++, label: "施設名", role: "h" });
-  }else{
-    if(fac.gLabel) cols.push({ col: next++, label: fac.gLabel, role: "g" });
-    if(fac.hLabel) cols.push({ col: next++, label: fac.hLabel, role: "h" });
-  }
-  cols.push({ col: next, label: "抽選結果", role: "result" });
-  return cols;
-}
-/* 元の集約シートから、見出し行・見出し（列名）行・データ行の書式を拾う */
-function collectSummaryTemplates(doc, shared){
-  var grid = sheetCellMap(doc, shared);
-  var rowsAsc = Object.keys(grid).map(Number).sort(function(a,b){ return a - b; });
-  var tpl = { titleRowEl: null, heading: null, headingByMaxCol: {},
-    blocks: {}, headerByLabel: {}, dataByLabel: {}, dataLabelNumeric: {},
-    mergedResultStyle: null };
-  var sheetData = els(doc, "sheetData")[0];
-  if(sheetData) els(sheetData, "row").forEach(function(r){
-    if(parseInt(r.getAttribute("r"), 10) === 1) tpl.titleRowEl = r;
-  });
-  var currentHeading = null, current = null;
-  rowsAsc.forEach(function(r){
-    var cells = Object.keys(grid[r]).map(Number).sort(function(a,b){ return a - b; })
-      .map(function(c){
-        return { col: c,
-          v: String(grid[r][c].v == null ? "" : grid[r][c].v).trim(),
-          style: grid[r][c].el.getAttribute("s") };
-      });
-    var rowEl = null;
-    if(sheetData) els(sheetData, "row").forEach(function(x){
-      if(parseInt(x.getAttribute("r"), 10) === r) rowEl = x;
-    });
-    var ht = rowEl ? rowEl.getAttribute("ht") : null;
-    var stylesByCol = {};
-    cells.forEach(function(c){ if(c.style !== null) stylesByCol[c.col] = c.style; });
-    var headingCell = cells.filter(function(c){ return c.v.charAt(0) === "■"; })[0];
-    if(headingCell){
-      var maxCol = Math.max.apply(null, cells.map(function(c){ return c.col; }));
-      currentHeading = { ht: ht, stylesByCol: stylesByCol, maxCol: maxCol };
-      if(!tpl.heading) tpl.heading = currentHeading;
-      if(!tpl.headingByMaxCol[maxCol]) tpl.headingByMaxCol[maxCol] = currentHeading;
-      current = null;
-      return;
-    }
-    var labels = cells.map(function(c){ return c.v; });
-    if(labels.indexOf("受付番号") >= 0 && labels.indexOf("確定日") >= 0){
-      var labelsByCol = {};
-      cells.forEach(function(c){ if(c.v) labelsByCol[c.col] = c.v; });
-      current = { labelsByCol: labelsByCol, headerStylesByCol: stylesByCol,
-        headerHt: ht, heading: currentHeading, dataStylesByCol: null };
-      cells.forEach(function(c){
-        if(c.v && c.style !== null && tpl.headerByLabel[c.v] === undefined)
-          tpl.headerByLabel[c.v] = c.style;
-      });
-      return;
-    }
-    if(!current) return;
-    var noCol = Object.keys(current.labelsByCol).map(Number)
-      .filter(function(c){ return current.labelsByCol[c] === "受付番号"; })[0];
-    var noCell = cells.filter(function(c){ return c.col === noCol; })[0];
-    if(!noCell || noCell.v === "") return;
-    if(!current.dataStylesByCol){
-      current.dataStylesByCol = stylesByCol;
-      var sig = Object.keys(current.labelsByCol).map(Number)
-        .sort(function(a,b){ return a - b; })
-        .map(function(c){ return current.labelsByCol[c]; }).join("|");
-      if(!tpl.blocks[sig]) tpl.blocks[sig] = current;
-    }
-    cells.forEach(function(c){
-      var label = current.labelsByCol[c.col];
-      if(!label || c.style === null) return;
-      var numeric = c.v !== "" && !isNaN(Number(c.v));
-      if(tpl.dataByLabel[label] === undefined ||
-         (numeric && !tpl.dataLabelNumeric[label])){
-        tpl.dataByLabel[label] = c.style;
-        tpl.dataLabelNumeric[label] = numeric;
-      }
-      if(label === "抽選結果" && c.v === "重複なし" && tpl.mergedResultStyle === null)
-        tpl.mergedResultStyle = c.style;
-    });
-  });
-  return tpl;
-}
-function buildSummarySheetDoc(doc, facs, shared, dateStyles, group){
-  var ns = doc.documentElement.namespaceURI;
-  var tpl = collectSummaryTemplates(doc, shared);
-  var sheetData = els(doc, "sheetData")[0];
-  if(!sheetData) throw new Error("集約シートの形式を読み取れませんでした");
-  var titleRow = tpl.titleRowEl ? tpl.titleRowEl.cloneNode(true) : null;
-  // マクロのボタン・図形・他シート参照の要素は集約だけのファイルでは外す
-  Array.prototype.slice.call(doc.documentElement.childNodes).forEach(function(child){
-    if(child.nodeType === 1 && ["drawing","legacyDrawing","controls",
-      "AlternateContent","hyperlinks","conditionalFormatting",
-      "dataValidations","rowBreaks","colBreaks","mergeCells"]
-      .indexOf(child.localName) >= 0)
-      doc.documentElement.removeChild(child);
-  });
-  var sheetPr = els(doc, "sheetPr")[0];
-  if(sheetPr) sheetPr.removeAttribute("codeName");
-  while(sheetData.firstChild) sheetData.removeChild(sheetData.firstChild);
-
-  function makeRow(r, ht){
-    var row = doc.createElementNS(ns, "row");
-    row.setAttribute("r", String(r));
-    row.setAttribute("spans", "1:7");
-    if(ht){ row.setAttribute("ht", String(ht)); row.setAttribute("customHeight", "1"); }
-    sheetData.appendChild(row);
-    return row;
-  }
-  function makeCell(rowEl, r, col, value, style){
-    var cell = doc.createElementNS(ns, "c");
-    cell.setAttribute("r", colName(col) + r);
-    if(style !== null && style !== undefined) cell.setAttribute("s", String(style));
-    if(value !== null && value !== undefined && value !== ""){
-      if(typeof value === "object" && value.num !== undefined){
-        var v = doc.createElementNS(ns, "v");
-        v.textContent = String(value.num);
-        cell.appendChild(v);
-      }else{
-        cell.setAttribute("t", "inlineStr");
-        var is = doc.createElementNS(ns, "is");
-        var t = doc.createElementNS(ns, "t");
-        t.setAttribute("xml:space", "preserve");
-        t.textContent = String(value);
-        is.appendChild(t);
-        cell.appendChild(is);
-      }
-    }
-    rowEl.appendChild(cell);
-    return cell;
-  }
-  function styleFor(block, kind, col, label){
-    if(block && block[kind + "StylesByCol"] &&
-       block[kind + "StylesByCol"][col] !== undefined)
-      return block[kind + "StylesByCol"][col];
-    if(label && tpl[kind + "ByLabel"] && tpl[kind + "ByLabel"][label] !== undefined)
-      return tpl[kind + "ByLabel"][label];
-    if(tpl.heading && tpl.heading.stylesByCol[col] !== undefined)
-      return tpl.heading.stylesByCol[col];
-    return null;
-  }
-
-  var cursor = 1;
-  if(titleRow){ sheetData.appendChild(titleRow); cursor = 3; }
-  else{
-    var titleEl = makeRow(1, null);
-    makeCell(titleEl, 1, 0, group + "施設の施設予約抽選　抽選結果", null);
-    cursor = 3;
-  }
-  var merges = [];
-  facs.forEach(function(fac, facIdx){
-    var cols = summaryColumns(fac);
-    var sig = cols.map(function(c){ return c.label; }).filter(Boolean).join("|");
-    var block = tpl.blocks[sig] || null;
-    var headingTpl = (block && block.heading) || tpl.headingByMaxCol[6] || tpl.heading;
-    var headingText = String(fac.heading || ("■" + fac.sheetName))
-      .replace(/[:：]申込なし$/, "") +
-      (fac.applicants.length === 0 ? "：申込なし" : "");
-    var hRow = makeRow(cursor, (headingTpl && headingTpl.ht) || 33);
-    for(var col = 0; col <= 6; col++){
-      var hStyle = headingTpl ? headingTpl.stylesByCol[col] : null;
-      if(col === 0 && (hStyle === null || hStyle === undefined)) continue;
-      makeCell(hRow, cursor, col, col === 1 ? headingText : null, hStyle);
-    }
-    cursor++;
-    if(fac.applicants.length){
-      var headRow = makeRow(cursor, (block && block.headerHt) || 25.5);
-      for(var hc = 1; hc <= 6; hc++){
-        var colDef = cols.filter(function(c){ return c.col === hc; })[0];
-        makeCell(headRow, cursor, hc, colDef ? (colDef.label || null) : null,
-          styleFor(block, "header", hc, colDef ? colDef.label : ""));
-      }
-      cursor++;
-      var apps = fac.applicants.slice()
-        .sort(function(a,b){ return Number(a.no) - Number(b.no); });
-      var mergeNone = mergeNoneInfo(fac);
-      var resultCol = cols.filter(function(c){ return c.role === "result"; })[0].col;
-      var firstDataRow = cursor;
-      var dateStyle = styleFor(block, "data", 3, "確定日");
-      var fakeDateCell = { el: { getAttribute: function(name){
-        return name === "s" ? dateStyle : null; } } };
-      apps.forEach(function(a, i){
-        var values = {};
-        cols.forEach(function(c){
-          if(c.role === "no")
-            values[c.col] = a.no !== "" && !isNaN(Number(a.no)) ? { num: Number(a.no) } : a.no;
-          else if(c.role === "name") values[c.col] = a.name;
-          else if(c.role === "date")
-            values[c.col] = dateWriteValue(fac, a, fakeDateCell, dateStyles, true);
-          else if(c.role === "galleryEnd") values[c.col] = galleryEndText(fac, a) || null;
-          else if(c.role === "g")
-            values[c.col] = (fac.gLabel === "区分" ? effectiveKubun(fac, a) : a.g) || null;
-          else if(c.role === "h")
-            values[c.col] = (fac.hLabel === "区分" ? effectiveKubun(fac, a) : a.h) || null;
-          else if(c.role === "result"){
-            var res = mergeNone ? (i === 0 ? "重複なし" : "") : resultLabelRaw(fac, a, i);
-            values[c.col] = res !== "" && !isNaN(Number(res)) ? { num: Number(res) } : (res || null);
-          }
-        });
-        var maxLines = 1;
-        Object.keys(values).forEach(function(k){
-          if(typeof values[k] === "string")
-            maxLines = Math.max(maxLines, values[k].split("\n").length);
-        });
-        var rowEl = makeRow(cursor, maxLines > 1 ? 24 * maxLines : 33);
-        for(var dc = 1; dc <= 6; dc++){
-          var def = cols.filter(function(c){ return c.col === dc; })[0];
-          var style = styleFor(block, "data", dc, def ? def.label : "");
-          if(mergeNone && dc === resultCol && i === 0 && tpl.mergedResultStyle !== null)
-            style = tpl.mergedResultStyle;
-          makeCell(rowEl, cursor, dc,
-            values[dc] === undefined ? null : values[dc], style);
-        }
-        cursor++;
-      });
-      if(mergeNone && apps.length > 1)
-        merges.push({ col: resultCol, first: firstDataRow, last: cursor - 1 });
-    }
-    if(facIdx < facs.length - 1) cursor++; // 施設の間に空行
-  });
-  var dim = els(doc, "dimension")[0];
-  if(dim) dim.setAttribute("ref", "A1:G" + (cursor - 1));
-  merges.forEach(function(m){ setColumnMerge(doc, m.col, m.first, m.last); });
-  return doc;
-}
-async function buildSummaryOnlyBlob(group){
-  var orig = originalFiles[group];
-  var zip = readZip(orig.buf);
-  var wb = parseXml(await zip.extract("xl/workbook.xml"));
-  var rels = {};
-  var relBuf = await zip.extract("xl/_rels/workbook.xml.rels");
-  if(relBuf) els(parseXml(relBuf), "Relationship").forEach(function(r){
-    rels[r.getAttribute("Id")] = r.getAttribute("Target");
-  });
-  var shared = [];
-  var ssBuf = await zip.extract("xl/sharedStrings.xml");
-  if(ssBuf) shared = els(parseXml(ssBuf), "si").map(textOfSharedItem);
-  var stylesBuf = await zip.extract("xl/styles.xml");
-  var dateStyles = dateStyleIndexes(stylesBuf ? parseXml(stylesBuf) : null);
-  var sheetEls = els(wb, "sheet");
-  var sheets = sheetEls.map(function(sh){
-    var rid = sh.getAttributeNS(
-      "https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!fvn_PVr09XPBLOdIu-i_4rX8qODCh0aw0X49CpAjifCQEOQXa_zSP_krMm5jKSQ0wLVHNMvnaqd6mt6YBuU7Qsi-4w$ ", "id")
-      || sh.getAttribute("r:id");
-    var path = (rels[rid] || "").replace(/^\//, "");
-    if(path.indexOf("xl/") !== 0) path = "xl/" + path.replace(/^\.\//, "");
-    return { name: sh.getAttribute("name") || "", el: sh,
-      path: path.replace("xl/xl/", "xl/") };
-  });
-  var summaryIdx = -1;
-  sheets.forEach(function(s, i){ if(summaryIdx < 0 && /^集約/.test(s.name)) summaryIdx = i; });
-  if(summaryIdx < 0) throw new Error("元のExcelに集約シートが見つかりませんでした");
-  var summary = sheets[summaryIdx];
-  var facs = state.facilities.filter(function(f){ return f.group === group; });
-  var summaryDoc = buildSummarySheetDoc(
-    parseXml(await zip.extract(summary.path)), facs, shared, dateStyles, group);
-
-  // 集約シートの印刷設定だけは残し、図形・ボタンの参照は外す
-  var sheetFile = summary.path.split("/").pop();
-  var sheetRelsPath = "xl/worksheets/_rels/" + sheetFile + ".rels";
-  var printerPart = "", sheetRelsData = null;
-  var sheetRelsBuf = await zip.extract(sheetRelsPath);
-  if(sheetRelsBuf){
-    var srDoc = parseXml(sheetRelsBuf);
-    els(srDoc, "Relationship").forEach(function(r){
-      if(/printerSettings/i.test(r.getAttribute("Type") || "")){
-        var target = (r.getAttribute("Target") || "").replace(/^\//, "");
-        printerPart = target.indexOf("xl/") === 0 ? target
-          : "xl/" + target.replace(/^\.\.\//, "").replace(/^\.\//, "");
-      }else r.parentNode.removeChild(r);
-    });
-    if(printerPart && zip.names.indexOf(printerPart) >= 0)
-      sheetRelsData = serializeXml(srDoc);
-    else printerPart = "";
-  }
-  if(!printerPart){
-    var ps = els(summaryDoc, "pageSetup")[0];
-    if(ps) ps.removeAttributeNS(
-      "https://urldefense.com/v3/__http://schemas.openxmlformats.org/officeDocument/2006/relationships__;!!OqGo6arW-A7Q!fvn_PVr09XPBLOdIu-i_4rX8qODCh0aw0X49CpAjifCQEOQXa_zSP_krMm5jKSQ0wLVHNMvnaqd6mt6YBuU7Qsi-4w$ ", "id");
-  }
-
-  // ブックは集約シートだけにする
-  var sheetsEl = els(wb, "sheets")[0];
-  sheets.forEach(function(s, i){
-    if(i !== summaryIdx && s.el.parentNode) s.el.parentNode.removeChild(s.el);
-  });
-  summary.el.removeAttribute("state");
-  var definedNames = els(wb, "definedNames")[0];
-  if(definedNames){
-    els(definedNames, "definedName").forEach(function(dn){
-      var local = dn.getAttribute("localSheetId");
-      if(local !== null && Number(local) === summaryIdx &&
-         /Print_Area|Print_Titles/.test(dn.getAttribute("name") || ""))
-        dn.setAttribute("localSheetId", "0");
-      else dn.parentNode.removeChild(dn);
-    });
-    if(!els(definedNames, "definedName").length)
-      definedNames.parentNode.removeChild(definedNames);
-  }
-  els(wb, "workbookView").forEach(function(v){
-    v.setAttribute("activeTab", "0"); v.setAttribute("firstSheet", "0");
-  });
-  Array.prototype.slice.call(wb.documentElement.childNodes).forEach(function(child){
-    if(child.nodeType === 1 &&
-       ["AlternateContent","revisionPtr"].indexOf(child.localName) >= 0)
-      wb.documentElement.removeChild(child);
-  });
-  var wbPr = els(wb, "workbookPr")[0];
-  if(wbPr) wbPr.removeAttribute("codeName");
-  var calcPr = els(wb, "calcPr")[0];
-  if(calcPr) calcPr.setAttribute("fullCalcOnLoad", "1");
-
-  var keepParts = {};
-  keepParts["xl/workbook.xml"] = serializeXml(wb);
-  keepParts[summary.path] = serializeXml(summaryDoc);
-  if(sheetRelsData) keepParts[sheetRelsPath] = sheetRelsData;
-  ["xl/styles.xml","xl/sharedStrings.xml","xl/theme/theme1.xml",
-   "docProps/core.xml"].forEach(function(name){
-    if(zip.names.indexOf(name) >= 0) keepParts[name] = null; // 元のまま
-  });
-  if(printerPart) keepParts[printerPart] = null;
-
-  // ブックのリレーションは集約シート・書式・共有文字列・テーマだけ残す
-  var wbRelsDoc = parseXml(relBuf);
-  els(wbRelsDoc, "Relationship").forEach(function(r){
-    var target = (r.getAttribute("Target") || "").replace(/^\//, "");
-    var path = target.indexOf("xl/") === 0 ? target
-      : "xl/" + target.replace(/^\.\//, "");
-    if(!keepParts.hasOwnProperty(path)) r.parentNode.removeChild(r);
-  });
-  keepParts["xl/_rels/workbook.xml.rels"] = serializeXml(wbRelsDoc);
-  // ルートのリレーションはブック本体と core プロパティだけ残す
-  var rootRelsBuf = await zip.extract("_rels/.rels");
-  if(rootRelsBuf){
-    var rootRelsDoc = parseXml(rootRelsBuf);
-    els(rootRelsDoc, "Relationship").forEach(function(r){
-      var target = (r.getAttribute("Target") || "").replace(/^\//, "");
-      if(target !== "xl/workbook.xml" && !keepParts.hasOwnProperty(target))
-        r.parentNode.removeChild(r);
-    });
-    keepParts["_rels/.rels"] = serializeXml(rootRelsDoc);
-  }
-  // Content_Types は残すパーツ分だけにする（マクロ付きにはしない）
-  var ctDoc = parseXml(await zip.extract("[Content_Types].xml"));
-  els(ctDoc, "Override").forEach(function(ov){
-    var part = (ov.getAttribute("PartName") || "").replace(/^\//, "");
-    if(part === "xl/workbook.xml")
-      ov.setAttribute("ContentType",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml");
-    else if(!keepParts.hasOwnProperty(part)) ov.parentNode.removeChild(ov);
-  });
-  keepParts["[Content_Types].xml"] = serializeXml(ctDoc);
-
-  var files = [];
-  var order = ["[Content_Types].xml","_rels/.rels","xl/workbook.xml",
-    "xl/_rels/workbook.xml.rels", summary.path];
-  Object.keys(keepParts).forEach(function(name){
-    if(order.indexOf(name) < 0) order.push(name);
-  });
-  for(var i = 0; i < order.length; i++){
-    var name = order[i];
-    if(!keepParts.hasOwnProperty(name)) continue;
-    var data = keepParts[name];
-    if(data === null){
-      var buf = await zip.extract(name);
-      if(!buf) continue;
-      data = new Uint8Array(buf);
-    }
-    files.push({ name: name, data: data });
-  }
-  return zipStore(files,
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-}
-async function exportSummaryOnly(){
-  var groups = [];
-  orderedFacilities().forEach(function(f){
-    if(f.group !== "手動追加" && groups.indexOf(f.group) < 0) groups.push(f.group);
-  });
-  if(!groups.length){
-    toast("元のExcelから読み込んだ施設がありません。先にExcelを読み込んでください");
-    return;
-  }
-  var ok = await modal({
-    title: "集約だけExcel出力しますか？",
-    msg: "集約シートだけのExcelを、" + groups.join("・") +
-      "で分けて1ファイルずつ出力します。\n" +
-      "集約シートの形式（列幅・書式・印刷設定）は元のままで、現在の抽選結果が入ります。" +
-      "マクロのボタンは付かない.xlsxです。\n" +
-      "元のExcelに結果を入れて出力する機能はそのまま使えます。",
-    okLabel: "出力する"
-  });
-  if(!ok) return;
-  var done = [];
-  for(var i = 0; i < groups.length; i++){
-    var g = groups[i];
-    if(!await ensureOriginal(g)) continue;
-    try{
-      var blob = await buildSummaryOnlyBlob(g);
-      var base = originalFiles[g].name.replace(/\.(xlsm|xlsx)$/i, "");
-      download(blob, base + "_" + g + "集約.xlsx");
-      done.push(g + "集約");
-      await new Promise(function(r){ setTimeout(r, 700); });
-    }catch(e){
-      toast(g + "の集約出力に失敗しました（" + e.message + "）");
-    }
-  }
-  if(done.length) toast(done.join("・") + "をExcelで出力しました");
-}
-
-/* ============================================================
    初期化・ツールバー
    ============================================================ */
 loadSaved();
@@ -3359,7 +2958,6 @@ $("fileExcel").addEventListener("change", function(e){
   e.target.value = "";
 });
 $("btnWriteBack").onclick = exportWriteBack;
-$("btnSummaryOnly").onclick = exportSummaryOnly;
 $("btnClear").onclick = async function(){
   if(!state.facilities.length){ toast("消去するデータがありません"); return; }
   var ok = await modal({
